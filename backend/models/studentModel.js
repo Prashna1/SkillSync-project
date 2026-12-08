@@ -1,5 +1,7 @@
+
 const db = require("../config/db");
 
+// Register a new student
 const createStudent = (name, email, passwordHash, callback) => {
     const sql = `
         INSERT INTO student_details (name, email, password_hash)
@@ -9,4 +11,29 @@ const createStudent = (name, email, passwordHash, callback) => {
     db.query(sql, [name, email, passwordHash], callback);
 };
 
-module.exports = { createStudent };
+// Find student by email for login
+const getStudentByEmail = (email, callback) => {
+    const sql = `
+        SELECT * FROM student_details
+        WHERE email = ?
+    `;
+
+    db.query(sql, [email], callback);
+};
+
+// Find student by ID for profile
+const getStudentById = (studentId, callback) => {
+    const sql = `
+        SELECT student_id, name, email, created_at
+        FROM student_details
+        WHERE student_id = ?
+    `;
+
+    db.query(sql, [studentId], callback);
+};
+
+module.exports = {
+    createStudent,
+    getStudentByEmail,
+    getStudentById
+};
