@@ -1,0 +1,89 @@
+
+.navbar {
+  width: 100%;
+  height: 65px;
+  background: #ffffff;
+  border-bottom: 1px solid #edf0f5;
+  padding: 0 4%;
+  position: relative;
+  z-index: 20;
+}
+
+.navbar-inner {
+  max-width: 1450px;
+  height: 100%;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: #172033;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.brand-icon {
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  display: grid;
+  place-items: center;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #424b5b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nav-links a:first-child {
+  color: #2563eb;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.login-link {
+  text-decoration: none;
+  color: #424b5b;
+  font-size: 14px;
+}
+
+.signup-btn {
+  background: #2563eb;
+  color: white;
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.profile-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #1554bd;
+  color: white;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
