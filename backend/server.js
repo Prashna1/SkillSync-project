@@ -1,13 +1,19 @@
+
 const express = require("express");
 const cors = require("cors");
 
+// Load environment variables
 require("dotenv").config();
-require("./config/db");
 
-const studentRoutes = require("./routes/studentRoutes");
+// Connect to MySQL database
+require("./src/config/db");
+
+// Import student routes from the new folder
+const studentRoutes = require("./src/route/studentRoutes");
 
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
@@ -19,8 +25,10 @@ app.get("/", (req, res) => {
 // Student routes
 app.use("/api/students", studentRoutes);
 
+// Server port
 const PORT = process.env.PORT || 5000;
 
+// Start server
 app.listen(PORT, () => {
     console.log(`SkillSync server running on port ${PORT}`);
 });
