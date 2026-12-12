@@ -2,23 +2,23 @@
 const express = require("express");
 const router = express.Router();
 
-// Import controller functions
+// Import student controller functions
 const {
     registerStudent,
     loginStudent,
     getStudentProfile
-} = require("../controllers/studentController");
+} = require("../controller/studentController");
 
 // Import authentication middleware
-const verifyToken = require("../Middleware/authMiddleware");
+const verifyToken = require("../middleware/authMiddleware");
 
-// Registration route
+// Student registration
 router.post("/register", registerStudent);
 
-// Login route
+// Student login
 router.post("/login", loginStudent);
 
-// Protected student profile route
+// Get logged-in student's profile
 router.get("/profile", verifyToken, getStudentProfile);
 
 module.exports = router;

@@ -1,15 +1,28 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginStudent } from "../services/api";
+import studentIllustration from "../assets/skillsync-student-illustration.png";
+import "./LoginPage.css";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const [form, setForm] = useState({ email: "", password: "" });
+
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(false);
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
   }
 
   async function handleSubmit(e) {
@@ -23,8 +36,14 @@ export default function LoginPage() {
 
     try {
       setLoading(true);
-      await loginStudent(form);
-      navigate("/profile");
+
+      await loginStudent({
+        email: form.email.trim(),
+        password: form.password,
+      });
+
+      navigate("/dashboard");
+
     } catch (err) {
       setError(err.message);
     } finally {
@@ -34,53 +53,174 @@ export default function LoginPage() {
 
   return (
     <div className="auth-wrapper">
-      <div className="auth-card">
-        <h1>Welcome back</h1>
-        <p className="auth-subtitle">Log in to your SkillSync student account</p>
 
-        {error && <div className="alert alert-error">{error}</div>}
+      {/* LEFT PANEL */}
+      <section className="auth-left">
 
-        <form onSubmit={handleSubmit} className="form" noValidate>
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="you@university.edu"
-              value={form.email}
-              onChange={handleChange}
-              autoComplete="email"
-              required
-            />
-          </div>
+        <div className="brand">
+          <span className="brand-logo">S</span>
+          <span>SkillSync</span>
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Enter your password"
-              value={form.password}
-              onChange={handleChange}
-              autoComplete="current-password"
-              required
-            />
-          </div>
+        <div className="gateway-label">
+          ✦ UNIVERSITY STUDENT GATEWAY
+        </div>
 
-          <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
-            {loading ? "Logging in..." : "Log in"}
-          </button>
-        </form>
+        <h1 className="hero-heading">
+          Build your skills.
+          <span>Find your opportunities.</span>
+        </h1>
 
-        <p className="auth-footer">
-          Don&apos;t have an account?{" "}
-          <Link to="/register" className="text-link">
-            Register here
-          </Link>
+        <p className="hero-description">
+          Verify your coursework capabilities, complete smart
+          micro-assessments, and match with verified summer
+          internship programs.
         </p>
-      </div>
+
+        <div className="illustration-container">
+          <img
+            src={studentIllustration}
+            alt="Student learning and developing skills"
+            className="student-illustration"
+          />
+
+          <div className="matching-badge">
+            <strong>98%</strong>
+            <div>
+              <b>Smart Matching</b>
+              <small>Top-tier tech cohorts</small>
+            </div>
+          </div>
+        </div>
+
+        <div className="left-footer">
+          <span>● Over 10,000+ students validated</span>
+          <span>♧ Verified Campus Partners</span>
+        </div>
+
+      </section>
+
+      {/* RIGHT PANEL */}
+      <section className="auth-right">
+
+        <div className="login-container">
+
+          <div className="auth-tabs">
+            <span className="tab-active">Login •</span>
+            <Link to="/register">Sign Up</Link>
+          </div>
+
+          <div className="welcome-section">
+            <h2>Welcome back</h2>
+            <p>
+              Please enter your university or personal email to continue.
+            </p>
+          </div>
+
+          {error && (
+            <div className="login-error">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate>
+
+            <div className="login-form-group">
+              <label htmlFor="email">EMAIL ADDRESS</label>
+
+              <div className="login-input-wrapper">
+                <span className="input-icon">@</span>
+
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={form.email}
+                  onChange={handleChange}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="login-form-group">
+              <label htmlFor="password">PASSWORD</label>
+
+              <div className="login-input-wrapper">
+                <span className="input-icon">♙</span>
+
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={handleChange}
+                  autoComplete="current-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? "◉" : "◎"}
+                </button>
+              </div>
+            </div>
+
+            <div className="login-options">
+
+              <label>
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                Remember me
+              </label>
+
+              <Link to="/forgot-password">
+                Forgot password?
+              </Link>
+
+            </div>
+
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? "Logging in..." : "Login →"}
+            </button>
+
+          </form>
+
+          <div className="or-divider">
+            <span></span>
+            OR
+            <span></span>
+          </div>
+
+          <button
+            type="button"
+            className="google-login"
+          >
+            <span className="google-g">G</span>
+            Continue with Google
+          </button>
+
+          <div className="login-footer">
+            Don't have an account?
+            <Link to="/register">Sign Up ›</Link>
+          </div>
+
+        </div>
+
+      </section>
+
     </div>
   );
 }

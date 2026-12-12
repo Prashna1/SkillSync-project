@@ -1,5 +1,5 @@
 
-const studentModel = require("../models/studentModel");
+const studentModel = require("../model/studentModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
@@ -10,7 +10,6 @@ const jwt = require("jsonwebtoken");
 const registerStudent = (req, res) => {
     const { name, email, password } = req.body;
 
-    // Check required fields
     if (!name || !email || !password) {
         return res.status(400).json({
             success: false,
@@ -18,7 +17,6 @@ const registerStudent = (req, res) => {
         });
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
@@ -28,7 +26,6 @@ const registerStudent = (req, res) => {
         });
     }
 
-    // Validate password length
     if (password.length < 8) {
         return res.status(400).json({
             success: false,
@@ -36,7 +33,6 @@ const registerStudent = (req, res) => {
         });
     }
 
-    // Hash password
     bcrypt.hash(password, 10, (err, passwordHash) => {
         if (err) {
             console.error("Password hashing error:", err);
@@ -47,10 +43,9 @@ const registerStudent = (req, res) => {
             });
         }
 
-        // Save student in database
         studentModel.createStudent(
-            name,
-            email,
+            name.trim(),
+            email.trim(),
             passwordHash,
             (err) => {
                 if (err) {
@@ -86,7 +81,6 @@ const registerStudent = (req, res) => {
 const loginStudent = (req, res) => {
     const { email, password } = req.body;
 
-    // Check required fields
     if (!email || !password) {
         return res.status(400).json({
             success: false,
@@ -94,8 +88,7 @@ const loginStudent = (req, res) => {
         });
     }
 
-    // Find student using email
-    studentModel.getStudentByEmail(email, (err, results) => {
+    studentModel.getStudentByEmail(email.trim(), (err, results) => {
         if (err) {
             console.error("Login database error:", err);
 
@@ -105,7 +98,6 @@ const loginStudent = (req, res) => {
             });
         }
 
-        // Check if student exists
         if (results.length === 0) {
             return res.status(401).json({
                 success: false,
@@ -115,66 +107,60 @@ const loginStudent = (req, res) => {
 
         const student = results[0];
 
-        // Compare entered password with hashed password
-        bcrypt.compare(
-            password,
-            student.password_hash,
-            (err, isMatch) => {
-                if (err) {
-                    console.error("Password comparison error:", err);
+        bcrypt.compare(password, student.password_hash, (err, isMatch) => {
+            if (err) {
+                console.error("Password comparison error:", err);
 
-                    return res.status(500).json({
-                        success: false,
-                        message: "Password verification failed"
-                    });
-                }
-
-                if (!isMatch) {
-                    return res.status(401).json({
-                        success: false,
-                        message: "Invalid email or password"
-                    });
-                }
-
-                // Generate JWT token
-                const token = jwt.sign(
-                    {
-                        student_id: student.student_id
-                    },
-                    process.env.JWT_SECRET,
-                    {
-                        expiresIn: "1d"
-                    }
-                );
-
-                return res.status(200).json({
-                    success: true,
-                    message: "Login successful",
-                    token: token,
-                    student: {
-                        student_id: student.student_id,
-                        name: student.name,
-                        email: student.email
-                    }
+                return res.status(500).json({
+                    success: false,
+                    message: "Password verification failed"
                 });
             }
-        );
+
+            if (!isMatch) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Invalid email or password"
+                });
+            }
+
+            if (!process.env.JWT_SECRET) {
+                return res.status(500).json({
+                    success: false,
+                    message: "JWT configuration is missing"
+                });
+            }
+
+            const token = jwt.sign(
+                { student_id: student.student_id },
+                process.env.JWT_SECRET,
+                { expiresIn: "1d" }
+            );
+
+            return res.status(200).json({
+                success: true,
+                message: "Login successful",
+                token: token,
+                student: {
+                    student_id: student.student_id,
+                    name: student.name,
+                    email: student.email,
+                    role: student.role
+                }
+            });
+        });
     });
 };
 
 
 // ==========================================
-// 3. GET STUDENT PROFILE
+// 3. GET LOGGED-IN STUDENT PROFILE
 // ==========================================
 
 const getStudentProfile = (req, res) => {
-
-    // Get student ID from verified JWT token
     const studentId = req.student.student_id;
 
-    // Find student using ID
     studentModel.getStudentById(studentId, (err, results) => {
-
         if (err) {
             console.error("Profile error:", err);
 
@@ -184,7 +170,6 @@ const getStudentProfile = (req, res) => {
             });
         }
 
-        // Check if student exists
         if (results.length === 0) {
             return res.status(404).json({
                 success: false,

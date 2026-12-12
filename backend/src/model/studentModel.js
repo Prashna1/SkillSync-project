@@ -21,10 +21,10 @@ const getStudentByEmail = (email, callback) => {
     db.query(sql, [email], callback);
 };
 
-// Find student by ID for profile
+// Find student by ID for profile and dashboard
 const getStudentById = (studentId, callback) => {
     const sql = `
-        SELECT student_id, name, email, created_at
+        SELECT student_id, name, email, role, created_at
         FROM student_details
         WHERE student_id = ?
     `;
