@@ -1,61 +1,69 @@
+
 const API_BASE_URL = "http://localhost:5000/api/students";
+const INTERNSHIP_API_URL = "http://localhost:5000/api/internships";
 
-// Save the JWT token in the browser's localStorage
+const TOKEN_KEY = "skillsync_token";
+
+// ========================================
+// AUTHENTICATION TOKEN FUNCTIONS
+// ========================================
+
 export function saveToken(token) {
-  localStorage.setItem("skillsync_token", token);
+  localStorage.setItem(TOKEN_KEY, token);
 }
 
-// Read the JWT token from localStorage
 export function getToken() {
-  return localStorage.getItem("skillsync_token");
+  return localStorage.getItem(TOKEN_KEY);
 }
 
-// Remove the JWT token when logging out
 export function clearToken() {
-  localStorage.removeItem("skillsync_token");
+  localStorage.removeItem(TOKEN_KEY);
 }
 
-// Helper function that sends requests to the backend
-// and automatically attaches the JWT token if the user is logged in
+// ========================================
+// COMMON API REQUEST FUNCTION
+// ========================================
+
 async function apiRequest(endpoint, options = {}) {
   const token = getToken();
 
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {}),
-  };
-
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
-    headers,
+    headers: {
+      "Content-Type": "application/json",
+      ...(token && { Authorization: `Bearer ${token}` }),
+      ...options.headers,
+    },
   });
 
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(data.message || "Something went wrong");
+    throw new Error(data.message || "Something went wrong.");
   }
 
   return data;
 }
 
-// Register a new student
-export function registerStudent({ name, email, password }) {
+// ========================================
+// STUDENT REGISTRATION
+// ========================================
+
+export async function registerStudent(studentData) {
   return apiRequest("/register", {
     method: "POST",
-    body: JSON.stringify({ name, email, password }),
+    body: JSON.stringify(studentData),
   });
 }
 
-// Log in a student and automatically save the returned JWT token
-export async function loginStudent({ email, password }) {
+// ========================================
+// STUDENT LOGIN
+// ========================================
+
+export async function loginStudent(loginData) {
   const data = await apiRequest("/login", {
     method: "POST",
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify(loginData),
   });
 
   if (data.token) {
@@ -65,9 +73,100 @@ export async function loginStudent({ email, password }) {
   return data;
 }
 
-// Fetch the logged-in student's profile (JWT token is attached automatically)
-export function getStudentProfile() {
+// ========================================
+// GET LOGGED-IN STUDENT PROFILE
+// ========================================
+
+export async function getStudentProfile() {
   return apiRequest("/profile", {
     method: "GET",
+  });
+}
+
+// ========================================
+// LOGOUT
+// ========================================
+
+export function logoutStudent() {
+  clearToken();
+}
+
+// ========================================
+// INTERNSHIP API REQUEST FUNCTION
+// ========================================
+
+async function internshipRequest(endpoint, options = {}) {
+  const token = getToken();
+
+  const response = await fetch(
+    `${INTERNSHIP_API_URL}${endpoint}`,
+    {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...options.headers,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Internship request failed.");
+  }
+
+  return data;
+}
+
+// ========================================
+// GET ALL INTERNSHIPS
+// ========================================
+
+export async function getAllInternships() {
+  return internshipRequest("/", {
+    method: "GET",
+  });
+}
+
+// ========================================
+// GET SINGLE INTERNSHIP BY ID
+// ========================================
+
+export async function getInternshipById(id) {
+  return internshipRequest(`/${id}`, {
+    method: "GET",
+  });
+}
+
+// ========================================
+// CREATE INTERNSHIP (ADMIN)
+// ========================================
+
+export async function createInternship(internship) {
+  return internshipRequest("/", {
+    method: "POST",
+    body: JSON.stringify(internship),
+  });
+}
+
+// ========================================
+// UPDATE INTERNSHIP (ADMIN)
+// ========================================
+
+export async function updateInternship(id, internship) {
+  return internshipRequest(`/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(internship),
+  });
+}
+
+// ========================================
+// DELETE INTERNSHIP (ADMIN)
+// ========================================
+
+export async function deleteInternship(id) {
+  return internshipRequest(`/${id}`, {
+    method: "DELETE",
   });
 }

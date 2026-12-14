@@ -1,13 +1,41 @@
+
+import { useEffect, useState } from "react";
 import "./Navbar.css";
-import { Link, useNavigate } from "react-router-dom";
-import { clearToken, getToken } from "../services/api";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  clearToken,
+  getToken,
+  getStudentProfile
+} from "../services/api";
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const isLoggedIn = Boolean(getToken());
+  const [role, setRole] = useState("");
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setRole("");
+      return;
+    }
+
+    const fetchUser = async () => {
+      try {
+        const response = await getStudentProfile();
+        setRole(response.student?.role || "");
+      } catch (error) {
+        setRole("");
+      }
+    };
+
+    fetchUser();
+  }, [location.pathname, isLoggedIn]);
 
   function handleLogout() {
     clearToken();
+    setRole("");
     navigate("/login");
   }
 
@@ -25,6 +53,10 @@ export default function Navbar() {
           <Link to="/internships">Internships</Link>
           <a href="#features">Features</a>
           <a href="#about">About</a>
+
+          {isLoggedIn && role === "Admin" && (
+            <Link to="/admin">Admin Dashboard</Link>
+          )}
         </nav>
 
         <div className="nav-actions">
