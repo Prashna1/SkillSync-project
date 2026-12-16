@@ -1,15 +1,12 @@
 
-const studentModel = require("../model/studentModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-
-// ==========================================
-// 1. STUDENT REGISTRATION
-// ==========================================
+const studentModel = require("../model/studentModel");
 
 const registerStudent = (req, res) => {
-    const { name, email, password } = req.body;
+    let { name, email, password } = req.body || {};
 
+    // Check required fields
     if (!name || !email || !password) {
         return res.status(400).json({
             success: false,
@@ -17,6 +14,27 @@ const registerStudent = (req, res) => {
         });
     }
 
+    // Remove unnecessary spaces
+    name = name.trim();
+    email = email.trim().toLowerCase();
+
+    // Validate empty values
+    if (typeof password !== "string" || !password.trim()) {
+        return res.status(400).json({
+            success: false,
+            message: "Fields cannot contain only spaces"
+        });
+    }
+
+    // Validate name length
+    if (name.length < 2 || name.length > 100) {
+        return res.status(400).json({
+            success: false,
+            message: "Name must be between 2 and 100 characters"
+        });
+    }
+
+    // Validate email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
@@ -26,6 +44,7 @@ const registerStudent = (req, res) => {
         });
     }
 
+    // Validate password
     if (password.length < 8) {
         return res.status(400).json({
             success: false,
@@ -44,8 +63,8 @@ const registerStudent = (req, res) => {
         }
 
         studentModel.createStudent(
-            name.trim(),
-            email.trim(),
+            name,
+            email,
             passwordHash,
             (err) => {
                 if (err) {
@@ -73,13 +92,8 @@ const registerStudent = (req, res) => {
     });
 };
 
-
-// ==========================================
-// 2. STUDENT LOGIN
-// ==========================================
-
 const loginStudent = (req, res) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
     if (!email || !password) {
         return res.status(400).json({
@@ -88,32 +102,32 @@ const loginStudent = (req, res) => {
         });
     }
 
-    studentModel.getStudentByEmail(email.trim(), (err, results) => {
-        if (err) {
-            console.error("Login database error:", err);
+    const normalizedEmail = email.trim().toLowerCase();
 
+    studentModel.getStudentByEmail(normalizedEmail, (err, students) => {
+        if (err) {
+            console.error("Login error:", err);
             return res.status(500).json({
                 success: false,
                 message: "Login failed"
             });
         }
 
-        if (results.length === 0) {
+        if (!students || students.length === 0) {
             return res.status(401).json({
                 success: false,
                 message: "Invalid email or password"
             });
         }
 
-        const student = results[0];
+        const student = students[0];
 
-        bcrypt.compare(password, student.password_hash, (err, isMatch) => {
-            if (err) {
-                console.error("Password comparison error:", err);
-
+        bcrypt.compare(password, student.password_hash, (compareErr, isMatch) => {
+            if (compareErr) {
+                console.error("Password comparison error:", compareErr);
                 return res.status(500).json({
                     success: false,
-                    message: "Password verification failed"
+                    message: "Login failed"
                 });
             }
 
@@ -124,23 +138,19 @@ const loginStudent = (req, res) => {
                 });
             }
 
-            if (!process.env.JWT_SECRET) {
-                return res.status(500).json({
-                    success: false,
-                    message: "JWT configuration is missing"
-                });
-            }
-
             const token = jwt.sign(
-                { student_id: student.student_id },
+                {
+                    student_id: student.student_id,
+                    role: student.role
+                },
                 process.env.JWT_SECRET,
-                { expiresIn: "1d" }
+                { expiresIn: "1h" }
             );
 
             return res.status(200).json({
                 success: true,
                 message: "Login successful",
-                token: token,
+                token,
                 student: {
                     student_id: student.student_id,
                     name: student.name,
@@ -152,43 +162,38 @@ const loginStudent = (req, res) => {
     });
 };
 
-
-// ==========================================
-// 3. GET LOGGED-IN STUDENT PROFILE
-// ==========================================
-
 const getStudentProfile = (req, res) => {
-    const studentId = req.student.student_id;
+    const studentId = req.student && req.student.student_id;
 
-    studentModel.getStudentById(studentId, (err, results) => {
+    if (!studentId) {
+        return res.status(401).json({
+            success: false,
+            message: "Invalid student token"
+        });
+    }
+
+    studentModel.getStudentById(studentId, (err, students) => {
         if (err) {
             console.error("Profile error:", err);
-
             return res.status(500).json({
                 success: false,
-                message: "Unable to fetch student profile"
+                message: "Failed to retrieve profile"
             });
         }
 
-        if (results.length === 0) {
+        if (!students || students.length === 0) {
             return res.status(404).json({
                 success: false,
-                message: "Student profile not found"
+                message: "Student not found"
             });
         }
 
         return res.status(200).json({
             success: true,
-            message: "Student profile fetched successfully",
-            student: results[0]
+            student: students[0]
         });
     });
 };
-
-
-// ==========================================
-// EXPORT FUNCTIONS
-// ==========================================
 
 module.exports = {
     registerStudent,
