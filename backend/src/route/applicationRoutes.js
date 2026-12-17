@@ -4,20 +4,20 @@ const router = express.Router();
 
 const applicationController = require("../controller/applicationController");
 const authMiddleware = require("../middleware/authMiddleware");
-const roleMiddleware = require("../middleware/roleMiddleware");
+const allowRoles = require("../middleware/roleMiddleware");
 
 // Student routes
 router.post(
     "/apply/:internshipId",
     authMiddleware,
-    roleMiddleware("Student"),
+    allowRoles("Student"),
     applicationController.applyForInternship
 );
 
 router.get(
     "/my-applications",
     authMiddleware,
-    roleMiddleware("Student"),
+    allowRoles("Student"),
     applicationController.getMyApplications
 );
 
@@ -25,14 +25,14 @@ router.get(
 router.get(
     "/all",
     authMiddleware,
-    roleMiddleware("Admin"),
+    allowRoles("Admin"),
     applicationController.getAllApplications
 );
 
 router.put(
     "/:id/status",
     authMiddleware,
-    roleMiddleware("Admin"),
+    allowRoles("Admin"),
     applicationController.updateApplicationStatus
 );
 
