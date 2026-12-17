@@ -3,7 +3,7 @@ const applicationModel = require("../model/applicationModel");
 
 // STUDENT: Apply for an internship
 const applyForInternship = (req, res) => {
-    const studentId = req.user.student_id;
+    const studentId = req.student.student_id;
     const internshipId = Number(req.params.internshipId);
     const { cover_letter } = req.body;
 
@@ -60,7 +60,7 @@ const applyForInternship = (req, res) => {
 
 // STUDENT: Get own applications
 const getMyApplications = (req, res) => {
-    const studentId = req.user.student_id;
+    const studentId = req.student.student_id;
 
     applicationModel.getApplicationsByStudent(studentId, (err, results) => {
         if (err) {
