@@ -2,6 +2,7 @@
 const API_BASE_URL = "http://localhost:5000/api/students";
 const INTERNSHIP_API_URL = "http://localhost:5000/api/internships";
 const APPLICATION_API_URL = "http://localhost:5000/api/applications";
+const SAVED_INTERNSHIP_API_URL = "http://localhost:5000/api/saved-internships";
 
 const TOKEN_KEY = "skillsync_token";
 
@@ -246,13 +247,70 @@ export async function updateApplicationStatus(applicationId, status) {
   });
 }
 
- 
 // ========================================
 // WITHDRAW APPLICATION (STUDENT)
 // ========================================
 
 export async function withdrawApplication(applicationId) {
   return applicationRequest(`/${applicationId}/withdraw`, {
+    method: "DELETE",
+  });
+}
+
+// ========================================
+// SAVED INTERNSHIP API REQUEST FUNCTION
+// ========================================
+
+async function savedInternshipRequest(endpoint, options = {}) {
+  const token = getToken();
+
+  const response = await fetch(
+    `${SAVED_INTERNSHIP_API_URL}${endpoint}`,
+    {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...options.headers,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Saved internship request failed.");
+  }
+
+  return data;
+}
+
+// ========================================
+// SAVE INTERNSHIP (STUDENT)
+// ========================================
+
+export async function saveInternship(internshipId) {
+  return savedInternshipRequest(`/${internshipId}`, {
+    method: "POST",
+  });
+}
+
+// ========================================
+// GET MY SAVED INTERNSHIPS (STUDENT)
+// ========================================
+
+export async function getMySavedInternships() {
+  return savedInternshipRequest("/", {
+    method: "GET",
+  });
+}
+
+// ========================================
+// REMOVE SAVED INTERNSHIP (STUDENT)
+// ========================================
+
+export async function removeSavedInternship(internshipId) {
+  return savedInternshipRequest(`/${internshipId}`, {
     method: "DELETE",
   });
 }
