@@ -31,6 +31,10 @@ app.use("/api/internships", internshipRoutes);
 const applicationRoutes = require("./src/route/applicationRoutes");
 app.use("/api/applications", applicationRoutes);
 
+// Saved internship routes
+const savedInternshipRoutes = require("./src/route/savedInternshipRoutes");
+app.use("/api/saved-internships", savedInternshipRoutes);
+
 // API test route
 app.get("/api/test", (req, res) => {
     res.json({
