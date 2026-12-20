@@ -1,6 +1,7 @@
 
 const API_BASE_URL = "http://localhost:5000/api/students";
 const INTERNSHIP_API_URL = "http://localhost:5000/api/internships";
+const APPLICATION_API_URL = "http://localhost:5000/api/applications";
 
 const TOKEN_KEY = "skillsync_token";
 
@@ -168,5 +169,79 @@ export async function updateInternship(id, internship) {
 export async function deleteInternship(id) {
   return internshipRequest(`/${id}`, {
     method: "DELETE",
+  });
+}
+
+// ========================================
+// APPLICATION API REQUEST FUNCTION
+// ========================================
+
+async function applicationRequest(endpoint, options = {}) {
+  const token = getToken();
+
+  const response = await fetch(
+    `${APPLICATION_API_URL}${endpoint}`,
+    {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token && { Authorization: `Bearer ${token}` }),
+        ...options.headers,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Application request failed.");
+  }
+
+  return data;
+}
+
+// ========================================
+// APPLY FOR INTERNSHIP (STUDENT)
+// ========================================
+
+export async function applyForInternship(internshipId, coverLetter) {
+  return applicationRequest(`/apply/${internshipId}`, {
+    method: "POST",
+    body: JSON.stringify({
+      cover_letter: coverLetter,
+    }),
+  });
+}
+
+// ========================================
+// GET MY APPLICATIONS (STUDENT)
+// ========================================
+
+export async function getMyApplications() {
+  return applicationRequest("/my-applications", {
+    method: "GET",
+  });
+}
+
+// ========================================
+// GET ALL APPLICATIONS (ADMIN)
+// ========================================
+
+export async function getAllApplications() {
+  return applicationRequest("/all", {
+    method: "GET",
+  });
+}
+
+// ========================================
+// UPDATE APPLICATION STATUS (ADMIN)
+// ========================================
+
+export async function updateApplicationStatus(applicationId, status) {
+  return applicationRequest(`/${applicationId}/status`, {
+    method: "PUT",
+    body: JSON.stringify({
+      status,
+    }),
   });
 }
