@@ -78,6 +78,45 @@ const getMyApplications = (req, res) => {
     });
 };
 
+// STUDENT: Withdraw a pending application
+const withdrawApplication = (req, res) => {
+    const studentId = req.student.student_id;
+    const applicationId = Number(req.params.id);
+
+    if (!Number.isInteger(applicationId) || applicationId <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid application ID."
+        });
+    }
+
+    applicationModel.withdrawApplication(
+        applicationId,
+        studentId,
+        (err, result) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).json({
+                    success: false,
+                    message: "Failed to withdraw application."
+                });
+            }
+
+            if (result.affectedRows === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Application not found or it is no longer pending."
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                message: "Application withdrawn successfully!"
+            });
+        }
+    );
+};
+
 // ADMIN: Get all applications
 const getAllApplications = (req, res) => {
     applicationModel.getAllApplications((err, results) => {
@@ -152,6 +191,7 @@ const updateApplicationStatus = (req, res) => {
 module.exports = {
     applyForInternship,
     getMyApplications,
+    withdrawApplication,
     getAllApplications,
     updateApplicationStatus
 };

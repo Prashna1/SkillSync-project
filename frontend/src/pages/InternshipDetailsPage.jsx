@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   getInternshipById,
   getToken,
+  applyForInternship,
 } from "../services/api";
 import "./InternshipDetailsPage.css";
 
@@ -14,6 +15,12 @@ export default function InternshipDetailsPage() {
   const [internship, setInternship] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [showApplicationForm, setShowApplicationForm] = useState(false);
+  const [coverLetter, setCoverLetter] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [applicationMessage, setApplicationMessage] = useState("");
+  const [applicationError, setApplicationError] = useState("");
 
   useEffect(() => {
     if (!getToken()) {
@@ -34,6 +41,39 @@ export default function InternshipDetailsPage() {
 
     loadInternship();
   }, [id, navigate]);
+
+  const handleApply = async (e) => {
+    e.preventDefault();
+
+    if (!coverLetter.trim()) {
+      setApplicationError("Please enter your cover letter.");
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      setApplicationError("");
+      setApplicationMessage("");
+
+      const response = await applyForInternship(
+        id,
+        coverLetter.trim()
+      );
+
+      setApplicationMessage(
+        response.message || "Application submitted successfully!"
+      );
+
+      setCoverLetter("");
+      setShowApplicationForm(false);
+    } catch (err) {
+      setApplicationError(
+        err.message || "Unable to submit your application."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   if (loading) {
     return <div className="details-loading">Loading internship...</div>;
@@ -148,6 +188,55 @@ export default function InternshipDetailsPage() {
             </p>
           </section>
 
+          {applicationMessage && (
+            <div className="alert alert-success">
+              {applicationMessage}
+            </div>
+          )}
+
+          {applicationError && (
+            <div className="alert alert-error">
+              {applicationError}
+            </div>
+          )}
+
+          {showApplicationForm && (
+            <form className="application-form" onSubmit={handleApply}>
+              <h2>Apply for this Internship</h2>
+
+              <label htmlFor="coverLetter">Cover Letter</label>
+
+              <textarea
+                id="coverLetter"
+                value={coverLetter}
+                onChange={(e) => setCoverLetter(e.target.value)}
+                placeholder="Introduce yourself and explain why you are interested in this internship..."
+                rows="6"
+                required
+              />
+
+              <button
+                type="submit"
+                className="details-apply"
+                disabled={submitting}
+              >
+                {submitting ? "Submitting..." : "Submit Application"}
+              </button>
+
+              <button
+                type="button"
+                className="details-save"
+                onClick={() => {
+                  setShowApplicationForm(false);
+                  setApplicationError("");
+                }}
+                disabled={submitting}
+              >
+                Cancel
+              </button>
+            </form>
+          )}
+
           <div className="details-actions">
             <button
               className="details-save"
@@ -158,15 +247,28 @@ export default function InternshipDetailsPage() {
               ♡ Save Internship
             </button>
 
-            <button
-              className="details-apply"
-              onClick={() =>
-                window.alert("Application functionality is not connected yet.")
-              }
-            >
-              Apply Now →
-            </button>
+            {!showApplicationForm && (
+              <button
+                className="details-apply"
+                onClick={() => {
+                  setApplicationError("");
+                  setApplicationMessage("");
+                  setShowApplicationForm(true);
+                }}
+              >
+                Apply Now →
+              </button>
+            )}
           </div>
+
+          {applicationMessage && (
+            <button
+              className="details-back"
+              onClick={() => navigate("/my-applications")}
+            >
+              View My Applications →
+            </button>
+          )}
         </div>
       </div>
     </div>

@@ -245,3 +245,14 @@ export async function updateApplicationStatus(applicationId, status) {
     }),
   });
 }
+
+ 
+// ========================================
+// WITHDRAW APPLICATION (STUDENT)
+// ========================================
+
+export async function withdrawApplication(applicationId) {
+  return applicationRequest(`/${applicationId}/withdraw`, {
+    method: "DELETE",
+  });
+}
