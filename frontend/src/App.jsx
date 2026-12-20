@@ -14,6 +14,7 @@ import ProfilePage from "./pages/ProfilePage";
 import DashboardPage from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminInternships from "./pages/AdminInternships";
+import AdminApplications from "./pages/AdminApplications";
 import InternshipsPage from "./pages/InternshipsPage";
 import InternshipDetailsPage from "./pages/InternshipDetailsPage";
 import MyApplications from "./pages/MyApplications";
@@ -50,11 +51,7 @@ function App() {
           />
 
           {/* Internship Pages */}
-          <Route
-            path="/internships"
-            element={<InternshipsPage />}
-          />
-
+          <Route path="/internships" element={<InternshipsPage />} />
           <Route
             path="/internships/:id"
             element={<InternshipDetailsPage />}
@@ -65,6 +62,10 @@ function App() {
           <Route
             path="/admin/internships"
             element={<AdminInternships />}
+          />
+          <Route
+            path="/admin/applications"
+            element={<AdminApplications />}
           />
 
           {/* Other Pages */}
