@@ -5,6 +5,9 @@ import {
   getInternshipById,
   getToken,
   applyForInternship,
+  saveInternship,
+  getMySavedInternships,
+  removeSavedInternship,
 } from "../services/api";
 import "./InternshipDetailsPage.css";
 
@@ -22,6 +25,12 @@ export default function InternshipDetailsPage() {
   const [applicationMessage, setApplicationMessage] = useState("");
   const [applicationError, setApplicationError] = useState("");
 
+  // SAVED INTERNSHIP STATES
+  const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saveError, setSaveError] = useState("");
+
   useEffect(() => {
     if (!getToken()) {
       navigate("/login");
@@ -32,6 +41,18 @@ export default function InternshipDetailsPage() {
       try {
         const response = await getInternshipById(id);
         setInternship(response.internship);
+
+        // Check whether this internship is already saved
+        const savedResponse = await getMySavedInternships();
+
+        const savedList = savedResponse.savedInternships || [];
+
+        const alreadySaved = savedList.some(
+          (item) =>
+            Number(item.internship_id) === Number(id)
+        );
+
+        setIsSaved(alreadySaved);
       } catch (err) {
         setError(err.message || "Unable to load internship.");
       } finally {
@@ -41,6 +62,35 @@ export default function InternshipDetailsPage() {
 
     loadInternship();
   }, [id, navigate]);
+
+  // SAVE OR REMOVE INTERNSHIP
+  const handleSaveInternship = async () => {
+    try {
+      setSaving(true);
+      setSaveError("");
+      setSaveMessage("");
+
+      if (isSaved) {
+        const response = await removeSavedInternship(id);
+        setIsSaved(false);
+        setSaveMessage(
+          response.message || "Internship removed from saved list."
+        );
+      } else {
+        const response = await saveInternship(id);
+        setIsSaved(true);
+        setSaveMessage(
+          response.message || "Internship saved successfully!"
+        );
+      }
+    } catch (err) {
+      setSaveError(
+        err.message || "Unable to update saved internship."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleApply = async (e) => {
     e.preventDefault();
@@ -200,6 +250,18 @@ export default function InternshipDetailsPage() {
             </div>
           )}
 
+          {saveMessage && (
+            <div className="alert alert-success">
+              {saveMessage}
+            </div>
+          )}
+
+          {saveError && (
+            <div className="alert alert-error">
+              {saveError}
+            </div>
+          )}
+
           {showApplicationForm && (
             <form className="application-form" onSubmit={handleApply}>
               <h2>Apply for this Internship</h2>
@@ -240,11 +302,14 @@ export default function InternshipDetailsPage() {
           <div className="details-actions">
             <button
               className="details-save"
-              onClick={() =>
-                window.alert("Save functionality is not connected yet.")
-              }
+              onClick={handleSaveInternship}
+              disabled={saving}
             >
-              ♡ Save Internship
+              {saving
+                ? "Please wait..."
+                : isSaved
+                  ? "♥ Saved (Remove)"
+                  : "♡ Save Internship"}
             </button>
 
             {!showApplicationForm && (
