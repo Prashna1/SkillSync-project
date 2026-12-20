@@ -21,6 +21,14 @@ router.get(
     applicationController.getMyApplications
 );
 
+// Student: Withdraw a pending application
+router.delete(
+    "/:id/withdraw",
+    authMiddleware,
+    allowRoles("Student"),
+    applicationController.withdrawApplication
+);
+
 // Admin routes
 router.get(
     "/all",

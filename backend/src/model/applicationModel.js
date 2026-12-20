@@ -60,9 +60,22 @@ const updateApplicationStatus = (applicationId, status, callback) => {
     db.query(sql, [status, applicationId], callback);
 };
 
+// Withdraw a pending application belonging to a student
+const withdrawApplication = (applicationId, studentId, callback) => {
+    const sql = `
+        DELETE FROM applications
+        WHERE application_id = ?
+        AND student_id = ?
+        AND status = 'Pending'
+    `;
+
+    db.query(sql, [applicationId, studentId], callback);
+};
+
 module.exports = {
     createApplication,
     getApplicationsByStudent,
     getAllApplications,
-    updateApplicationStatus
+    updateApplicationStatus,
+    withdrawApplication
 };
