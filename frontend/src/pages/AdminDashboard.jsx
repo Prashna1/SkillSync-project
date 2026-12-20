@@ -48,6 +48,7 @@ function AdminDashboard() {
     return (
         <div className="auth-wrapper">
             <div className="auth-card">
+
                 <h1>Admin Dashboard</h1>
 
                 <p className="auth-subtitle">
@@ -68,12 +69,30 @@ function AdminDashboard() {
                     Manage Internships
                 </button>
 
+                <hr />
+
+                <h2>Application Management</h2>
+
+                <p className="auth-subtitle">
+                    View student applications and manage their status.
+                </p>
+
+                <button
+                    className="btn btn-primary btn-full"
+                    onClick={() => navigate("/admin/applications")}
+                >
+                    Manage Applications
+                </button>
+
+                <hr />
+
                 <button
                     className="btn btn-full"
                     onClick={handleLogout}
                 >
                     Log Out
                 </button>
+
             </div>
         </div>
     );

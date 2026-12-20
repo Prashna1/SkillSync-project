@@ -34,8 +34,8 @@ const getAllApplications = (callback) => {
     const sql = `
         SELECT 
             a.*,
-            s.name,
-            s.email,
+            s.name AS student_name,
+            s.email AS student_email,
             i.title,
             i.company_name AS company
         FROM applications a
