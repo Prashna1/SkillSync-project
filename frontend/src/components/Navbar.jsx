@@ -57,9 +57,15 @@ export default function Navbar() {
           <a href="#about">About</a>
 
           {isLoggedIn && role === "Student" && (
-            <Link to="/my-applications">
-              My Applications
-            </Link>
+            <>
+              <Link to="/my-applications">
+                My Applications
+              </Link>
+
+              <Link to="/my-saved-internships">
+                Saved Internships
+              </Link>
+            </>
           )}
 
           {isLoggedIn && role === "Admin" && (
