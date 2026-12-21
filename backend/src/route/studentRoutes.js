@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -12,8 +11,15 @@ const {
 // Import authentication middleware
 const verifyToken = require("../middleware/authMiddleware");
 
-// Student registration
-router.post("/register", registerStudent);
+// Import image upload middleware
+const upload = require("../middleware/uploadMiddleware");
+
+// Student registration with mandatory profile picture
+router.post(
+    "/register",
+    upload.single("profile_picture"),
+    registerStudent
+);
 
 // Student login
 router.post("/login", loginStudent);
