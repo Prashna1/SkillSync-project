@@ -1,9 +1,11 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerStudent } from "../services/api";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -11,16 +13,47 @@ export default function RegisterPage() {
     confirmPassword: "",
     acceptedTerms: false,
   });
+
+  const [profilePicture, setProfilePicture] = useState(null);
+  const [preview, setPreview] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
     const { name, value, type, checked } = e.target;
+
     setForm({
       ...form,
       [name]: type === "checkbox" ? checked : value,
     });
+  }
+
+  function handleImageChange(e) {
+    const file = e.target.files[0];
+
+    setError("");
+    setProfilePicture(null);
+    setPreview("");
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
+
+    if (!allowedTypes.includes(file.type)) {
+      setError("Only JPG, JPEG and PNG images are allowed.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Profile picture must be smaller than 2 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setProfilePicture(file);
+    setPreview(URL.createObjectURL(file));
   }
 
   async function handleSubmit(e) {
@@ -30,6 +63,11 @@ export default function RegisterPage() {
 
     if (!form.name.trim() || !form.email.trim() || !form.password) {
       setError("Please fill in all required fields.");
+      return;
+    }
+
+    if (!profilePicture) {
+      setError("Please upload your profile picture.");
       return;
     }
 
@@ -50,12 +88,16 @@ export default function RegisterPage() {
 
     try {
       setLoading(true);
+
       await registerStudent({
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
+        profile_picture: profilePicture,
       });
+
       setSuccess("Registration successful! Redirecting to login...");
+
       setTimeout(() => navigate("/login"), 1200);
     } catch (err) {
       setError(err.message);
@@ -68,7 +110,10 @@ export default function RegisterPage() {
     <div className="auth-wrapper">
       <div className="auth-card">
         <h1>Create your account</h1>
-        <p className="auth-subtitle">Join SkillSync to start matching with internships</p>
+
+        <p className="auth-subtitle">
+          Join SkillSync to start matching with internships
+        </p>
 
         {error && <div className="alert alert-error">{error}</div>}
         {success && <div className="alert alert-success">{success}</div>}
@@ -100,6 +145,37 @@ export default function RegisterPage() {
               autoComplete="email"
               required
             />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="profile_picture">Profile Picture *</label>
+
+            <input
+              id="profile_picture"
+              name="profile_picture"
+              type="file"
+              accept="image/jpeg,image/png,image/jpg"
+              onChange={handleImageChange}
+              required
+            />
+
+            <small>JPG, JPEG or PNG. Maximum size: 2 MB.</small>
+
+            {preview && (
+              <div className="profile-picture-preview">
+                <img
+                  src={preview}
+                  alt="Profile picture preview"
+                  style={{
+                    width: "120px",
+                    height: "120px",
+                    objectFit: "cover",
+                    borderRadius: "50%",
+                    marginTop: "12px",
+                  }}
+                />
+              </div>
+            )}
           </div>
 
           <div className="form-group">
@@ -137,6 +213,7 @@ export default function RegisterPage() {
               checked={form.acceptedTerms}
               onChange={handleChange}
             />
+
             <span>
               I agree to the{" "}
               <Link to="/terms" className="text-link">
@@ -146,7 +223,11 @@ export default function RegisterPage() {
             </span>
           </label>
 
-          <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
+          <button
+            type="submit"
+            className="btn btn-primary btn-full"
+            disabled={loading}
+          >
             {loading ? "Creating account..." : "Register"}
           </button>
         </form>
