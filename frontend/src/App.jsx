@@ -18,6 +18,7 @@ import AdminApplications from "./pages/AdminApplications";
 import InternshipsPage from "./pages/InternshipsPage";
 import InternshipDetailsPage from "./pages/InternshipDetailsPage";
 import MyApplications from "./pages/MyApplications";
+import MySavedInternships from "./pages/MySavedInternships";
 import TermsPage from "./pages/TermsPage";
 
 function App() {
@@ -45,9 +46,15 @@ function App() {
           {/* Student Pages */}
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
+
           <Route
             path="/my-applications"
             element={<MyApplications />}
+          />
+
+          <Route
+            path="/my-saved-internships"
+            element={<MySavedInternships />}
           />
 
           {/* Internship Pages */}
