@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -17,7 +18,18 @@ const upload = require("../middleware/uploadMiddleware");
 // Student registration with mandatory profile picture
 router.post(
     "/register",
-    upload.single("profile_picture"),
+    (req, res, next) => {
+        upload.single("profile_picture")(req, res, (error) => {
+            if (error) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            next();
+        });
+    },
     registerStudent
 );
 
