@@ -20,3 +20,73 @@ a {
 button {
   cursor: pointer;
 }
+
+/* Profile page */
+.profile-page {
+  width: 100%;
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+.profile-card {
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.profile-card h1 {
+  margin-bottom: 25px;
+}
+
+/* Picture above profile details */
+.profile-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.profile-picture,
+.profile-picture-placeholder {
+  width: 120px;
+  height: 120px;
+  min-width: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.profile-picture-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.profile-details {
+  text-align: left;
+}
+
+.profile-details h2 {
+  margin-bottom: 8px;
+}
+
+.profile-details p {
+  margin-bottom: 6px;
+}
+
+.profile-extra {
+  margin-top: 25px;
+}
+
+@media (max-width: 480px) {
+  .profile-card {
+    padding: 18px;
+  }
+}
