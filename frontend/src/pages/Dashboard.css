@@ -1,0 +1,384 @@
+
+.student-dashboard {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 28px;
+  color: #101d42;
+  background: #f5f8ff;
+  min-height: 100vh;
+}
+
+/* Welcome Banner */
+.dashboard-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 345px;
+  padding: 40px 46px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(115deg, #0644ae, #1679ed);
+  color: white;
+  gap: 30px;
+}
+
+.dashboard-hero-content {
+  flex: 1;
+  max-width: 58%;
+  position: relative;
+  z-index: 1;
+}
+
+.dashboard-tag {
+  display: inline-block;
+  padding: 9px 20px;
+  margin-bottom: 18px;
+  border-radius: 30px;
+  background: #a9d5ff;
+  color: #073a8d;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.dashboard-hero-content h1 {
+  margin: 0 0 14px;
+  font-size: clamp(30px, 4vw, 54px);
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.dashboard-hero-content p {
+  max-width: 590px;
+  margin: 0 0 24px;
+  color: #e5efff;
+  font-size: 21px;
+  line-height: 1.55;
+}
+
+.dashboard-primary-btn {
+  padding: 15px 28px;
+  border: none;
+  border-radius: 35px;
+  background: white;
+  color: #073b9b;
+  font-size: 17px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.dashboard-primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.dashboard-hero-image {
+  flex: 1;
+  max-width: 45%;
+  height: 280px;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.dashboard-hero-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Student Information */
+.dashboard-section {
+  margin-top: 38px;
+}
+
+.dashboard-section-heading {
+  margin-bottom: 20px;
+  padding-left: 17px;
+  border-left: 7px solid #1260df;
+}
+
+.dashboard-section-heading h2 {
+  margin: 0 0 5px;
+  font-size: 35px;
+  font-weight: 800;
+  color: #101d42;
+}
+
+.dashboard-section-heading p {
+  margin: 0;
+  font-size: 17px;
+  color: #536487;
+}
+
+/* Profile Card */
+.dashboard-profile-card {
+  padding: 32px;
+  border: 1px solid #dce5f7;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(26, 67, 130, 0.08);
+}
+
+.dashboard-profile-top {
+  display: flex;
+  align-items: stretch;
+  gap: 38px;
+}
+
+.dashboard-profile-picture {
+  width: 270px;
+  min-width: 270px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid #dce5f7;
+  padding-right: 30px;
+}
+
+.dashboard-profile-picture img,
+.dashboard-profile-placeholder {
+  width: 165px;
+  height: 165px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.dashboard-profile-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c9defd;
+  color: #1761c5;
+  font-size: 65px;
+  font-weight: 800;
+}
+
+.dashboard-profile-picture span {
+  margin-top: 12px;
+  color: #0755ce;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dashboard-profile-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-profile-main h3 {
+  margin: 0 0 8px;
+  color: #101d42;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+.dashboard-role {
+  display: inline-block;
+  padding: 7px 22px;
+  border-radius: 25px;
+  background: #d8eaff;
+  color: #0646a9;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dashboard-profile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 35px;
+  margin: 18px 0;
+  color: #17264c;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.dashboard-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid #dce5f7;
+  padding-top: 22px;
+  gap: 20px;
+}
+
+.dashboard-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-left: 20px;
+  border-left: 1px solid #dce5f7;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-info-item:first-child {
+  border-left: none;
+  padding-left: 0;
+}
+
+.dashboard-info-item span {
+  color: #526487;
+  font-size: 16px;
+}
+
+.dashboard-info-item strong {
+  color: #101d42;
+  font-size: 17px;
+}
+
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.dashboard-secondary-btn,
+.dashboard-logout-btn {
+  padding: 13px 27px;
+  border-radius: 15px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.dashboard-secondary-btn {
+  border: 1px solid #0751c8;
+  background: #0751c8;
+  color: white;
+}
+
+.dashboard-secondary-btn:hover {
+  background: #063c99;
+}
+
+.dashboard-logout-btn {
+  border: 1px solid #ef4444;
+  background: white;
+  color: #dc2626;
+}
+
+.dashboard-logout-btn:hover {
+  background: #fff0f0;
+}
+
+/* Loading and Error */
+.dashboard-loading,
+.dashboard-error {
+  padding: 70px 20px;
+  text-align: center;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .student-dashboard {
+    padding: 20px;
+  }
+
+  .dashboard-hero {
+    padding: 30px;
+  }
+
+  .dashboard-hero-content h1 {
+    font-size: 34px;
+  }
+
+  .dashboard-profile-top {
+    gap: 25px;
+  }
+
+  .dashboard-profile-picture {
+    width: 200px;
+    min-width: 200px;
+  }
+
+  .dashboard-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-info-item,
+  .dashboard-info-item:first-child {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .student-dashboard {
+    padding: 14px;
+  }
+
+  .dashboard-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 25px 20px;
+  }
+
+  .dashboard-hero-content {
+    max-width: 100%;
+  }
+
+  .dashboard-hero-content h1 {
+    font-size: 30px;
+  }
+
+  .dashboard-hero-content p {
+    font-size: 16px;
+  }
+
+  .dashboard-hero-image {
+    max-width: 100%;
+    width: 100%;
+    height: 190px;
+  }
+
+  .dashboard-section-heading h2 {
+    font-size: 27px;
+  }
+
+  .dashboard-profile-card {
+    padding: 22px 17px;
+  }
+
+  .dashboard-profile-top {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dashboard-profile-picture {
+    width: 100%;
+    min-width: 0;
+    padding: 0 0 22px;
+    border-right: none;
+    border-bottom: 2px solid #dce5f7;
+  }
+
+  .dashboard-profile-main {
+    width: 100%;
+  }
+
+  .dashboard-profile-main h3 {
+    font-size: 27px;
+  }
+
+  .dashboard-profile-meta {
+    flex-direction: column;
+    gap: 10px;
+    font-size: 16px;
+  }
+
+  .dashboard-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-actions {
+    flex-direction: column;
+  }
+
+  .dashboard-actions button {
+    width: 100%;
+  }
+}
