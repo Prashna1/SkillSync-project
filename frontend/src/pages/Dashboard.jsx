@@ -5,6 +5,7 @@ import {
   getStudentProfile,
   clearToken
 } from "../services/api";
+import "./Dashboard.css";
 
 function DashboardPage() {
   const navigate = useNavigate();
@@ -40,73 +41,144 @@ function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="auth-wrapper">
+      <div className="dashboard-loading">
         <h2>Loading your dashboard...</h2>
       </div>
     );
   }
 
-  if (error) {
+  if (error || !student) {
     return (
-      <div className="auth-wrapper">
-        <div className="auth-card">
-          <h2>Dashboard Error</h2>
-          <p>{error}</p>
-          <button
-            className="btn btn-primary"
-            onClick={() => navigate("/login")}
-          >
-            Go to Login
-          </button>
-        </div>
+      <div className="dashboard-error">
+        <h2>Dashboard Error</h2>
+        <p>{error || "Unable to load student details."}</p>
+        <button onClick={() => navigate("/login")}>
+          Go to Login
+        </button>
       </div>
     );
   }
 
+  const profilePictureUrl = student.profile_picture
+    ? `http://localhost:5000${student.profile_picture}`
+    : null;
+
+  const joinedDate = student.created_at
+    ? new Date(student.created_at).toLocaleDateString()
+    : "Not available";
+
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card">
-        <h1>Welcome, {student.name}!</h1>
+    <div className="student-dashboard">
 
-        <p className="auth-subtitle">
-          Welcome to your SkillSync Dashboard.
-        </p>
+      {/* Welcome Banner */}
+      <section className="dashboard-hero">
+        <div className="dashboard-hero-content">
+          <span className="dashboard-tag">
+            STUDENT DASHBOARD
+          </span>
 
-        <div className="form">
+          <h1>Welcome back, {student.name}!</h1>
 
-          <div className="form-group">
-            <label>Full Name</label>
-            <p>{student.name}</p>
-          </div>
-
-          <div className="form-group">
-            <label>Email Address</label>
-            <p>{student.email}</p>
-          </div>
-
-          <div className="form-group">
-            <label>Student Role</label>
-            <p>{student.role || "Student"}</p>
-          </div>
-
-          <div className="form-group">
-            <label>Account Created</label>
-            <p>
-              {student.created_at
-                ? new Date(student.created_at).toLocaleString()
-                : "Not available"}
-            </p>
-          </div>
+          <p>
+            Your journey towards new skills and exciting
+            career opportunities starts here.
+          </p>
 
           <button
-            className="btn btn-primary btn-full"
-            onClick={handleLogout}
+            className="dashboard-primary-btn"
+            onClick={() => navigate("/internships")}
           >
-            Log Out
+            Explore Internships
           </button>
+        </div>
+
+        <div className="dashboard-hero-image">
+          <img
+            src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop"
+            alt="Students learning together"
+          />
+        </div>
+      </section>
+
+      {/* Student Information */}
+      <section className="dashboard-section">
+        <div className="dashboard-section-heading">
+          <h2>Student Information</h2>
+          <p>Your personal account details.</p>
+        </div>
+
+        <div className="dashboard-profile-card">
+
+          <div className="dashboard-profile-top">
+            <div className="dashboard-profile-picture">
+              {profilePictureUrl ? (
+                <img
+                  src={profilePictureUrl}
+                  alt="Student profile"
+                />
+              ) : (
+                <div className="dashboard-profile-placeholder">
+                  {student.name?.charAt(0).toUpperCase()}
+                </div>
+              )}
+
+              {!profilePictureUrl && (
+                <span>No Picture</span>
+              )}
+            </div>
+
+            <div className="dashboard-profile-main">
+              <h3>{student.name}</h3>
+
+              <span className="dashboard-role">
+                {student.role || "Student"}
+              </span>
+
+              <div className="dashboard-profile-meta">
+                <span>Student ID: {student.student_id}</span>
+                <span>Joined: {joinedDate}</span>
+              </div>
+
+              <div className="dashboard-info-grid">
+
+                <div className="dashboard-info-item">
+                  <span>Email Address</span>
+                  <strong>{student.email}</strong>
+                </div>
+
+                <div className="dashboard-info-item">
+                  <span>Student Role</span>
+                  <strong>{student.role || "Student"}</strong>
+                </div>
+
+                <div className="dashboard-info-item">
+                  <span>Account Created</span>
+                  <strong>{joinedDate}</strong>
+                </div>
+
+              </div>
+
+              <div className="dashboard-actions">
+                <button
+                  className="dashboard-secondary-btn"
+                  onClick={() => navigate("/profile")}
+                >
+                  View Profile
+                </button>
+
+                <button
+                  className="dashboard-logout-btn"
+                  onClick={handleLogout}
+                >
+                  Log Out
+                </button>
+              </div>
+            </div>
+          </div>
 
         </div>
-      </div>
+      </section>
+
     </div>
   );
 }
