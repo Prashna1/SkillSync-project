@@ -58,6 +58,8 @@ export default function Navbar() {
 
           {isLoggedIn && role === "Student" && (
             <>
+              <Link to="/dashboard">Student Dashboard</Link>
+
               <Link to="/my-applications">
                 My Applications
               </Link>
