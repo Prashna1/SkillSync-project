@@ -1,12 +1,19 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { clearToken, getStudentProfile, getToken } from "../services/api";
+import {
+  clearToken,
+  getStudentProfile,
+  getToken,
+} from "../services/api";
 
-export default function ProfilePage() {
+function ProfilePage() {
   const navigate = useNavigate();
+
   const [student, setStudent] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     if (!getToken()) {
@@ -16,10 +23,10 @@ export default function ProfilePage() {
 
     async function loadProfile() {
       try {
-        const data = await getStudentProfile();
-        setStudent(data.student);
+        const response = await getStudentProfile();
+        setStudent(response.student);
       } catch (err) {
-        setError(err.message);
+        setError(err.message || "Unable to load profile.");
         clearToken();
       } finally {
         setLoading(false);
@@ -30,59 +37,59 @@ export default function ProfilePage() {
   }, [navigate]);
 
   if (loading) {
-    return (
-      <div className="page-container">
-        <div className="profile-card">Loading your profile...</div>
-      </div>
-    );
+    return <div className="profile-page">Loading profile...</div>;
   }
 
   if (error) {
-    return (
-      <div className="page-container">
-        <div className="profile-card">
-          <div className="alert alert-error">{error}</div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => navigate("/login")}
-          >
-            Go to Login
-          </button>
-        </div>
-      </div>
-    );
+    return <div className="profile-page">{error}</div>;
   }
 
-  return (
-    <div className="page-container">
-      <div className="profile-card">
-        <h1>Student Profile</h1>
-        <p className="auth-subtitle">
-          Fetched automatically from <code>GET /api/students/profile</code> using your JWT token.
-        </p>
+  if (!student) {
+    return <div className="profile-page">No profile found.</div>;
+  }
 
-        {student && (
+  const profilePictureUrl = student.profile_picture
+    ? `http://localhost:5000${student.profile_picture}`
+    : null;
+
+  return (
+    <div className="profile-page">
+      <div className="profile-card">
+        <h1>My Profile</h1>
+
+        <div className="profile-header">
+          {profilePictureUrl && !imageError ? (
+            <img
+              src={profilePictureUrl}
+              alt="Profile"
+              className="profile-picture"
+              onError={() => setImageError(true)}
+            />
+          ) : (
+            <div className="profile-picture-placeholder">
+              No Picture
+            </div>
+          )}
+
           <div className="profile-details">
-            <div className="profile-row">
-              <strong>Student ID</strong>
-              <span>{student.student_id}</span>
-            </div>
-            <div className="profile-row">
-              <strong>Name</strong>
-              <span>{student.name}</span>
-            </div>
-            <div className="profile-row">
-              <strong>Email</strong>
-              <span>{student.email}</span>
-            </div>
-            <div className="profile-row">
-              <strong>Joined</strong>
-              <span>{new Date(student.created_at).toLocaleDateString()}</span>
-            </div>
+            <h2>{student.name}</h2>
+            <p>{student.email}</p>
+            <p>{student.role}</p>
           </div>
-        )}
+        </div>
+
+        <div className="profile-extra">
+          <p>
+            <strong>Student ID:</strong> {student.student_id}
+          </p>
+          <p>
+            <strong>Joined:</strong>{" "}
+            {new Date(student.created_at).toLocaleDateString()}
+          </p>
+        </div>
       </div>
     </div>
   );
 }
+
+export default ProfilePage;
