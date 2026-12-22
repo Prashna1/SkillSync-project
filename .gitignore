@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-ssr/
+*.log
+*.local
+api-recovered.js
+
+# Uploaded profile pictures
+backend/uploads/*
+!backend/uploads/.gitkeep
