@@ -1,6 +1,6 @@
-
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 
 // Load environment variables
 require("dotenv").config();
@@ -13,6 +13,9 @@ const app = express();
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Serve uploaded profile pictures
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Welcome route
 app.get("/", (req, res) => {
