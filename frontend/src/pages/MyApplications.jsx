@@ -46,7 +46,6 @@ function MyApplications() {
       const response = await withdrawApplication(applicationId);
 
       setSuccess(response.message || "Application withdrawn successfully!");
-
       await fetchApplications();
     } catch (err) {
       setError(err.message || "Unable to withdraw application.");
@@ -55,37 +54,88 @@ function MyApplications() {
     }
   };
 
+  const getStatusClass = (status) => {
+    switch (status?.toLowerCase()) {
+      case "accepted":
+        return "status-accepted";
+      case "rejected":
+        return "status-rejected";
+      case "reviewed":
+        return "status-reviewed";
+      case "pending":
+        return "status-pending";
+      default:
+        return "status-default";
+    }
+  };
+
   if (loading) {
     return (
       <div className="my-applications-loading">
-        Loading your applications...
+        <div className="applications-spinner"></div>
+        <p>Loading your applications...</p>
       </div>
     );
   }
 
   return (
     <div className="my-applications-page">
-      <section className="my-applications-header">
-        <span className="section-label">YOUR CAREER JOURNEY</span>
-        <h1>My Applications</h1>
-        <p>
-          Track your internship applications and check their latest status.
-        </p>
+      <section className="my-applications-hero">
+        <div className="my-applications-hero-content">
+          <span className="section-label">YOUR CAREER JOURNEY</span>
+          <h1>My Applications</h1>
+          <p>
+            Keep track of your internship applications, monitor their
+            progress, and stay updated on your career opportunities.
+          </p>
+
+          <div className="application-summary">
+            <div>
+              <strong>{applications.length}</strong>
+              <span>Total Applications</span>
+            </div>
+            <div>
+              <strong>
+                {applications.filter(
+                  (app) => app.status?.toLowerCase() === "pending"
+                ).length}
+              </strong>
+              <span>Pending</span>
+            </div>
+            <div>
+              <strong>
+                {applications.filter(
+                  (app) => app.status?.toLowerCase() === "accepted"
+                ).length}
+              </strong>
+              <span>Accepted</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="my-applications-hero-image">
+          <img
+            src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900&auto=format&fit=crop"
+            alt="Professionals working together"
+          />
+        </div>
       </section>
 
       <section className="my-applications-content">
-        <h2>Application History</h2>
+        <div className="applications-section-heading">
+          <div>
+            <span>YOUR RECORDS</span>
+            <h2>Application History</h2>
+          </div>
+          <p>{applications.length} applications submitted</p>
+        </div>
 
-        {error && (
-          <div className="alert alert-error">{error}</div>
-        )}
-
-        {success && (
-          <div className="alert alert-success">{success}</div>
-        )}
+        {error && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
 
         {!error && applications.length === 0 && (
           <div className="no-applications">
+            <div className="no-applications-icon">📋</div>
             <h3>No applications yet</h3>
             <p>
               You haven't applied for any internships. Explore available
@@ -102,37 +152,46 @@ function MyApplications() {
                 key={application.application_id}
               >
                 <div className="application-card-header">
-                  <div>
+                  <div className="application-title-group">
+                    <span className="application-card-label">
+                      INTERNSHIP APPLICATION
+                    </span>
                     <h3>{application.title}</h3>
                     <p>{application.company}</p>
                   </div>
 
                   <span
-                    className={`application-status status-${application.status
-                      ?.toLowerCase()}`}
+                    className={`application-status ${getStatusClass(
+                      application.status
+                    )}`}
                   >
                     {application.status}
                   </span>
                 </div>
 
                 <div className="application-details">
-                  <p>
-                    <strong>Application ID:</strong>{" "}
-                    {application.application_id}
-                  </p>
+                  <div>
+                    <span>APPLICATION ID</span>
+                    <strong>#{application.application_id}</strong>
+                  </div>
 
-                  <p>
-                    <strong>Applied on:</strong>{" "}
-                    {application.applied_at
-                      ? new Date(application.applied_at).toLocaleDateString()
-                      : "Not available"}
-                  </p>
+                  <div>
+                    <span>APPLIED ON</span>
+                    <strong>
+                      {application.applied_at
+                        ? new Date(
+                            application.applied_at
+                          ).toLocaleDateString()
+                        : "Not available"}
+                    </strong>
+                  </div>
                 </div>
 
                 <div className="application-cover-letter">
-                  <strong>Cover Letter</strong>
+                  <strong>Your Cover Letter</strong>
                   <p>
-                    {application.cover_letter || "No cover letter provided."}
+                    {application.cover_letter ||
+                      "No cover letter provided."}
                   </p>
                 </div>
 
