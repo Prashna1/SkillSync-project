@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   getInternshipById,
+  getStudentProfile,
   getToken,
   applyForInternship,
   saveInternship,
@@ -18,6 +19,7 @@ export default function InternshipDetailsPage() {
   const [internship, setInternship] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [role, setRole] = useState("");
 
   const [showApplicationForm, setShowApplicationForm] = useState(false);
   const [coverLetter, setCoverLetter] = useState("");
@@ -25,12 +27,12 @@ export default function InternshipDetailsPage() {
   const [applicationMessage, setApplicationMessage] = useState("");
   const [applicationError, setApplicationError] = useState("");
 
-  // SAVED INTERNSHIP STATES
   const [isSaved, setIsSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState("");
 
+  // LOAD INTERNSHIP AND CHECK USER ROLE
   useEffect(() => {
     if (!getToken()) {
       navigate("/login");
@@ -39,20 +41,28 @@ export default function InternshipDetailsPage() {
 
     const loadInternship = async () => {
       try {
-        const response = await getInternshipById(id);
-        setInternship(response.internship);
+        setLoading(true);
+        setError("");
 
-        // Check whether this internship is already saved
-        const savedResponse = await getMySavedInternships();
+        const profileResponse = await getStudentProfile();
+        const currentRole = profileResponse.student?.role;
 
-        const savedList = savedResponse.savedInternships || [];
+        setRole(currentRole || "");
 
-        const alreadySaved = savedList.some(
-          (item) =>
-            Number(item.internship_id) === Number(id)
-        );
+        const internshipResponse = await getInternshipById(id);
+        setInternship(internshipResponse.internship);
 
-        setIsSaved(alreadySaved);
+        // Only students can access saved internship features
+        if (currentRole === "Student") {
+          const savedResponse = await getMySavedInternships();
+          const savedList = savedResponse.savedInternships || [];
+
+          const alreadySaved = savedList.some(
+            (item) => Number(item.internship_id) === Number(id)
+          );
+
+          setIsSaved(alreadySaved);
+        }
       } catch (err) {
         setError(err.message || "Unable to load internship.");
       } finally {
@@ -65,6 +75,8 @@ export default function InternshipDetailsPage() {
 
   // SAVE OR REMOVE INTERNSHIP
   const handleSaveInternship = async () => {
+    if (role !== "Student") return;
+
     try {
       setSaving(true);
       setSaveError("");
@@ -84,16 +96,17 @@ export default function InternshipDetailsPage() {
         );
       }
     } catch (err) {
-      setSaveError(
-        err.message || "Unable to update saved internship."
-      );
+      setSaveError(err.message || "Unable to update saved internship.");
     } finally {
       setSaving(false);
     }
   };
 
+  // APPLY FOR INTERNSHIP
   const handleApply = async (e) => {
     e.preventDefault();
+
+    if (role !== "Student") return;
 
     if (!coverLetter.trim()) {
       setApplicationError("Please enter your cover letter.");
@@ -105,10 +118,7 @@ export default function InternshipDetailsPage() {
       setApplicationError("");
       setApplicationMessage("");
 
-      const response = await applyForInternship(
-        id,
-        coverLetter.trim()
-      );
+      const response = await applyForInternship(id, coverLetter.trim());
 
       setApplicationMessage(
         response.message || "Application submitted successfully!"
@@ -262,7 +272,7 @@ export default function InternshipDetailsPage() {
             </div>
           )}
 
-          {showApplicationForm && (
+          {role === "Student" && showApplicationForm && (
             <form className="application-form" onSubmit={handleApply}>
               <h2>Apply for this Internship</h2>
 
@@ -299,40 +309,48 @@ export default function InternshipDetailsPage() {
             </form>
           )}
 
-          <div className="details-actions">
-            <button
-              className="details-save"
-              onClick={handleSaveInternship}
-              disabled={saving}
-            >
-              {saving
-                ? "Please wait..."
-                : isSaved
-                  ? "♥ Saved (Remove)"
-                  : "♡ Save Internship"}
-            </button>
-
-            {!showApplicationForm && (
+          {role === "Student" && (
+            <div className="details-actions">
               <button
-                className="details-apply"
-                onClick={() => {
-                  setApplicationError("");
-                  setApplicationMessage("");
-                  setShowApplicationForm(true);
-                }}
+                className="details-save"
+                onClick={handleSaveInternship}
+                disabled={saving}
               >
-                Apply Now →
+                {saving
+                  ? "Please wait..."
+                  : isSaved
+                    ? "♥ Saved (Remove)"
+                    : "♡ Save Internship"}
               </button>
-            )}
-          </div>
 
-          {applicationMessage && (
+              {!showApplicationForm && (
+                <button
+                  className="details-apply"
+                  onClick={() => {
+                    setApplicationError("");
+                    setApplicationMessage("");
+                    setShowApplicationForm(true);
+                  }}
+                >
+                  Apply Now →
+                </button>
+              )}
+            </div>
+          )}
+
+          {applicationMessage && role === "Student" && (
             <button
               className="details-back"
               onClick={() => navigate("/my-applications")}
             >
               View My Applications →
             </button>
+          )}
+
+          {role === "Admin" && (
+            <div className="details-admin-notice">
+              You are viewing this internship as an administrator.
+            </div>
           )}
         </div>
       </div>
