@@ -11,7 +11,6 @@ function InternshipsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch all internships from backend
   useEffect(() => {
     const fetchInternships = async () => {
       try {
@@ -19,7 +18,6 @@ function InternshipsPage() {
         setError("");
 
         const response = await getAllInternships();
-
         setInternships(response.internships || []);
       } catch (err) {
         setError(err.message || "Unable to load internships.");
@@ -31,7 +29,6 @@ function InternshipsPage() {
     fetchInternships();
   }, []);
 
-  // Loading state
   if (loading) {
     return (
       <div className="internship-loading">
@@ -45,27 +42,37 @@ function InternshipsPage() {
 
       {/* HERO SECTION */}
       <section className="internship-hero">
-        <div className="internship-hero-content">
 
+        <div className="internship-hero-content">
           <span className="hero-tag">
             BUILD YOUR FUTURE
           </span>
 
-          <h1>Find Your Perfect Internship</h1>
+          <h1>
+            Find Your Perfect Internship
+          </h1>
 
           <p>
-            Explore opportunities, gain practical experience,
-            and take the next step in your career.
+            Explore exciting opportunities, develop practical skills,
+            gain real-world experience, and take the next step
+            towards your dream career.
           </p>
 
           <a
             href="#available-internships"
             className="hero-button"
           >
-            Explore Opportunities
+            Explore Opportunities →
           </a>
-
         </div>
+
+        <div className="internship-hero-image">
+          <img
+            src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=900&auto=format&fit=crop"
+            alt="University students collaborating and learning"
+          />
+        </div>
+
       </section>
 
       {/* INTERNSHIP LIST SECTION */}
@@ -75,57 +82,49 @@ function InternshipsPage() {
       >
 
         <div className="internship-section-heading">
-
           <div>
             <span className="section-label">
-              OPPORTUNITIES
+              EXPLORE CAREER OPPORTUNITIES
             </span>
 
             <h2>Available Internships</h2>
 
             <p>
-              Discover opportunities that match your career goals.
+              Discover opportunities that match your interests
+              and career goals.
             </p>
           </div>
 
           <span className="internship-count">
             {internships.length} Opportunities
           </span>
-
         </div>
 
-        {/* ERROR MESSAGE */}
         {error && (
           <div className="alert alert-error">
             {error}
           </div>
         )}
 
-        {/* NO INTERNSHIPS */}
         {!error && internships.length === 0 && (
           <div className="no-internships">
             <h3>No internships available yet</h3>
-
             <p>
               Please check back later for new opportunities.
             </p>
           </div>
         )}
 
-        {/* INTERNSHIP CARDS */}
         {!error && internships.length > 0 && (
           <div className="internship-card-grid">
 
             {internships.map((internship) => (
-
               <article
                 className="modern-internship-card"
                 key={internship.internship_id}
               >
 
-                {/* CARD TOP */}
                 <div className="internship-card-top">
-
                   <span className="company-icon">
                     {internship.company_name
                       ?.charAt(0)
@@ -135,25 +134,19 @@ function InternshipsPage() {
                   <span className="job-type">
                     {internship.internship_type || "Internship"}
                   </span>
-
                 </div>
 
-                {/* TITLE */}
                 <h3>{internship.title}</h3>
 
-                {/* COMPANY */}
                 <p className="company-name">
                   {internship.company_name}
                 </p>
 
-                {/* DESCRIPTION */}
                 <p className="job-description">
                   {internship.description}
                 </p>
 
-                {/* JOB INFORMATION */}
                 <div className="job-information">
-
                   <p>
                     <span>📍</span>
                     {internship.location || "Location not specified"}
@@ -166,21 +159,15 @@ function InternshipsPage() {
                       ? String(internship.application_deadline).slice(0, 10)
                       : "Not specified"}
                   </p>
-
                 </div>
 
-                {/* REQUIRED SKILLS */}
                 <div className="job-skills">
-
                   <strong>Required Skills</strong>
-
                   <p>
                     {internship.required_skills || "Not specified"}
                   </p>
-
                 </div>
 
-                {/* VIEW DETAILS BUTTON */}
                 <button
                   type="button"
                   className="view-details-button"
@@ -193,14 +180,12 @@ function InternshipsPage() {
                 </button>
 
               </article>
-
             ))}
 
           </div>
         )}
 
       </section>
-
     </div>
   );
 }
