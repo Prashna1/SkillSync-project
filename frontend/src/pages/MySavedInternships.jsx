@@ -16,19 +16,15 @@ function MySavedInternships() {
   const [success, setSuccess] = useState("");
   const [removingId, setRemovingId] = useState(null);
 
-  // FETCH SAVED INTERNSHIPS
   const fetchSavedInternships = async () => {
     try {
       setLoading(true);
       setError("");
 
       const response = await getMySavedInternships();
-
       setInternships(response.savedInternships || []);
     } catch (err) {
-      setError(
-        err.message || "Unable to load your saved internships."
-      );
+      setError(err.message || "Unable to load your saved internships.");
     } finally {
       setLoading(false);
     }
@@ -38,7 +34,6 @@ function MySavedInternships() {
     fetchSavedInternships();
   }, []);
 
-  // REMOVE SAVED INTERNSHIP
   const handleRemove = async (internshipId) => {
     const confirmed = window.confirm(
       "Are you sure you want to remove this internship from your saved list?"
@@ -60,64 +55,84 @@ function MySavedInternships() {
         )
       );
 
-      setSuccess(
-        response.message || "Internship removed successfully!"
-      );
+      setSuccess(response.message || "Internship removed successfully!");
     } catch (err) {
-      setError(
-        err.message || "Unable to remove saved internship."
-      );
+      setError(err.message || "Unable to remove saved internship.");
     } finally {
       setRemovingId(null);
     }
   };
 
-  // LOADING STATE
   if (loading) {
     return (
       <div className="saved-internships-loading">
-        Loading your saved internships...
+        <div className="saved-spinner"></div>
+        <p>Loading your saved internships...</p>
       </div>
     );
   }
 
   return (
     <div className="saved-internships-page">
-      <section className="saved-internships-header">
-        <span className="section-label">YOUR CAREER JOURNEY</span>
+      <section className="saved-internships-hero">
+        <div className="saved-hero-content">
+          <span className="section-label">YOUR CAREER JOURNEY</span>
 
-        <h1>My Saved Internships</h1>
+          <h1>My Saved Internships</h1>
 
-        <p>
-          Keep track of internship opportunities that interest you
-          and explore them whenever you're ready.
-        </p>
+          <p>
+            Keep track of opportunities that interest you.
+            Your next career opportunity could be waiting here.
+          </p>
+
+          <div className="saved-summary">
+            <div>
+              <strong>{internships.length}</strong>
+              <span>Saved Opportunities</span>
+            </div>
+            <div>
+              <strong>♥</strong>
+              <span>Your Shortlist</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="saved-hero-image">
+          <img
+            src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900&auto=format&fit=crop"
+            alt="Professionals collaborating at work"
+          />
+        </div>
       </section>
 
       <section className="saved-internships-content">
-        <h2>Saved Opportunities</h2>
+        <div className="saved-section-heading">
+          <div>
+            <span>YOUR COLLECTION</span>
+            <h2>Saved Opportunities</h2>
+          </div>
 
-        {error && (
-          <div className="alert alert-error">{error}</div>
-        )}
+          <p>{internships.length} internships saved</p>
+        </div>
 
-        {success && (
-          <div className="alert alert-success">{success}</div>
-        )}
+        {error && <div className="alert alert-error">{error}</div>}
+        {success && <div className="alert alert-success">{success}</div>}
 
         {!error && internships.length === 0 && (
           <div className="no-saved-internships">
+            <div className="empty-saved-icon">♥</div>
+
             <h3>No saved internships yet</h3>
 
             <p>
               You haven't saved any internship opportunities.
-              Explore internships and save the ones you'd like
-              to consider later.
+              Explore available internships and save the ones
+              you'd like to consider later.
             </p>
 
             <button
               type="button"
-              className="btn"
+              className="saved-explore-button"
               onClick={() => navigate("/internships")}
             >
               Explore Internships
@@ -132,55 +147,56 @@ function MySavedInternships() {
                 className="saved-internship-card"
                 key={internship.saved_id}
               >
-                <div className="saved-internship-card-header">
-                  <div>
-                    <span className="saved-internship-type">
-                      {internship.internship_type || "Internship"}
-                    </span>
+                <div className="saved-card-top">
+                  <span className="saved-internship-type">
+                    {internship.internship_type || "Internship"}
+                  </span>
 
-                    <h3>{internship.title}</h3>
+                  <span className="saved-heart" aria-label="Saved">
+                    ♥
+                  </span>
+                </div>
 
-                    <p>
-                      {internship.company_name || "Company not specified"}
-                    </p>
-                  </div>
-
-                  <span className="saved-heart">♥</span>
+                <div className="saved-card-title">
+                  <h3>{internship.title}</h3>
+                  <p>
+                    {internship.company_name || "Company not specified"}
+                  </p>
                 </div>
 
                 <div className="saved-internship-details">
-                  <p>
-                    <strong>Location:</strong>{" "}
-                    {internship.location || "Not specified"}
-                  </p>
+                  <div>
+                    <span>LOCATION</span>
+                    <strong>
+                      {internship.location || "Not specified"}
+                    </strong>
+                  </div>
 
-                  <p>
-                    <strong>Saved on:</strong>{" "}
-                    {internship.saved_at
-                      ? new Date(
-                          internship.saved_at
-                        ).toLocaleDateString()
-                      : "Not available"}
-                  </p>
+                  <div>
+                    <span>SAVED ON</span>
+                    <strong>
+                      {internship.saved_at
+                        ? new Date(internship.saved_at).toLocaleDateString()
+                        : "Not available"}
+                    </strong>
+                  </div>
 
-                  <p>
-                    <strong>Deadline:</strong>{" "}
-                    {internship.application_deadline
-                      ? String(
-                          internship.application_deadline
-                        ).slice(0, 10)
-                      : "Not specified"}
-                  </p>
+                  <div>
+                    <span>APPLICATION DEADLINE</span>
+                    <strong>
+                      {internship.application_deadline
+                        ? String(internship.application_deadline).slice(0, 10)
+                        : "Not specified"}
+                    </strong>
+                  </div>
                 </div>
 
                 <div className="saved-internship-actions">
                   <button
                     type="button"
-                    className="btn"
+                    className="saved-view-button"
                     onClick={() =>
-                      navigate(
-                        `/internships/${internship.internship_id}`
-                      )
+                      navigate(`/internships/${internship.internship_id}`)
                     }
                   >
                     View Details
@@ -188,7 +204,7 @@ function MySavedInternships() {
 
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="saved-remove-button"
                     onClick={() =>
                       handleRemove(internship.internship_id)
                     }
