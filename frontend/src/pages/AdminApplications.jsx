@@ -8,6 +8,8 @@ import {
   getStudentProfile,
 } from "../services/api";
 
+import "./AdminApplications.css";
+
 function AdminApplications() {
   const navigate = useNavigate();
 
@@ -16,15 +18,11 @@ function AdminApplications() {
   const [updatingId, setUpdatingId] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("All");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const statuses = [
-    "Pending",
-    "Reviewed",
-    "Accepted",
-    "Rejected",
-  ];
+  const statuses = ["Pending", "Reviewed", "Accepted", "Rejected"];
 
-  // Check admin permission
   useEffect(() => {
     const checkAdminAccess = async () => {
       try {
@@ -36,7 +34,7 @@ function AdminApplications() {
         }
 
         await fetchApplications();
-      } catch (error) {
+      } catch {
         navigate("/login");
       } finally {
         setLoading(false);
@@ -46,34 +44,38 @@ function AdminApplications() {
     checkAdminAccess();
   }, [navigate]);
 
-  // Fetch all applications
   const fetchApplications = async () => {
     try {
       const response = await getAllApplications();
       setApplications(response.applications || []);
-    } catch (error) {
-      alert(error.message || "Unable to load applications.");
+    } catch (err) {
+      setError(err.message || "Unable to load applications.");
     }
   };
 
-  // Update application status
   const handleStatusChange = async (applicationId, newStatus) => {
     try {
       setUpdatingId(applicationId);
+      setError("");
+      setSuccess("");
 
-      await updateApplicationStatus(applicationId, newStatus);
+      const response = await updateApplicationStatus(
+        applicationId,
+        newStatus
+      );
 
-      alert("Application status updated successfully!");
+      setSuccess(
+        response.message || "Application status updated successfully!"
+      );
 
       await fetchApplications();
-    } catch (error) {
-      alert(error.message || "Unable to update application status.");
+    } catch (err) {
+      setError(err.message || "Unable to update application status.");
     } finally {
       setUpdatingId(null);
     }
   };
 
-  // Calculate application statistics
   const totalApplications = applications.length;
 
   const pendingCount = applications.filter(
@@ -92,9 +94,16 @@ function AdminApplications() {
     (application) => application.status === "Rejected"
   ).length;
 
-  // Search and filter applications
+  const statistics = [
+    { label: "Total Applications", count: totalApplications, icon: "📄" },
+    { label: "Pending", count: pendingCount, icon: "⏳" },
+    { label: "Reviewed", count: reviewedCount, icon: "👀" },
+    { label: "Accepted", count: acceptedCount, icon: "✓" },
+    { label: "Rejected", count: rejectedCount, icon: "✕" },
+  ];
+
   const filteredApplications = applications.filter((application) => {
-    const search = searchTerm.toLowerCase();
+    const search = searchTerm.toLowerCase().trim();
 
     const matchesSearch =
       (application.student_name || "").toLowerCase().includes(search) ||
@@ -110,222 +119,259 @@ function AdminApplications() {
   });
 
   if (loading) {
-    return <h2>Checking admin access...</h2>;
+    return (
+      <div className="admin-applications-loading">
+        <div className="admin-applications-spinner"></div>
+        <p>Checking admin access...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card" style={{ maxWidth: "1100px" }}>
+    <div className="admin-applications-page">
+      <section className="admin-applications-hero">
+        <div className="admin-applications-hero-content">
+          <span className="admin-applications-label">
+            ADMINISTRATION PANEL
+          </span>
 
-        <h1>Application Management</h1>
+          <h1>Application Management</h1>
 
-        <p className="auth-subtitle">
-          View, search, filter, and manage student internship applications.
-        </p>
+          <p>
+            Review student applications, track progress, and make
+            decisions that help students move forward in their careers.
+          </p>
 
-        <button
-          type="button"
-          onClick={() => navigate("/admin")}
-        >
-          Back to Admin Dashboard
-        </button>
-
-        <hr />
-
-        {/* Application Statistics */}
-        <h2>Application Overview</h2>
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-            gap: "15px",
-            margin: "20px 0",
-          }}
-        >
-          {[
-            { label: "Total", count: totalApplications },
-            { label: "Pending", count: pendingCount },
-            { label: "Reviewed", count: reviewedCount },
-            { label: "Accepted", count: acceptedCount },
-            { label: "Rejected", count: rejectedCount },
-          ].map((item) => (
-            <div
-              key={item.label}
-              style={{
-                padding: "18px",
-                border: "1px solid #ddd",
-                borderRadius: "10px",
-                textAlign: "center",
-                background: "#f8f9fa",
-              }}
-            >
-              <h3 style={{ margin: "0 0 8px" }}>
-                {item.count}
-              </h3>
-
-              <p style={{ margin: 0 }}>
-                {item.label}
-              </p>
+          <div className="admin-applications-hero-stats">
+            <div>
+              <strong>{totalApplications}</strong>
+              <span>Total Applications</span>
             </div>
-          ))}
+
+            <div>
+              <strong>{pendingCount}</strong>
+              <span>Awaiting Review</span>
+            </div>
+          </div>
         </div>
 
-        <hr />
+        <div className="admin-applications-hero-image">
+          <img
+            src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900&auto=format&fit=crop"
+            alt="Team reviewing work together"
+          />
+        </div>
+      </section>
 
-        {/* Search */}
-        <h2>Find Applications</h2>
-
-        <input
-          type="text"
-          placeholder="Search student, email, internship, or company..."
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          style={{
-            width: "100%",
-            padding: "12px",
-            marginBottom: "15px",
-            border: "1px solid #ccc",
-            borderRadius: "6px",
-            boxSizing: "border-box",
-          }}
-        />
-
-        {/* Status Filter */}
-        <label>
-          <strong>Filter by Status</strong>
-        </label>
-
-        <select
-          value={selectedStatus}
-          onChange={(e) => setSelectedStatus(e.target.value)}
-          style={{
-            display: "block",
-            width: "100%",
-            padding: "12px",
-            marginTop: "8px",
-            marginBottom: "20px",
-            borderRadius: "6px",
-            border: "1px solid #ccc",
-          }}
+      <main className="admin-applications-content">
+        <button
+          type="button"
+          className="admin-applications-back"
+          onClick={() => navigate("/admin")}
         >
-          <option value="All">All Applications</option>
+          ← Back to Admin Dashboard
+        </button>
 
-          {statuses.map((status) => (
-            <option key={status} value={status}>
-              {status}
-            </option>
-          ))}
-        </select>
+        {error && (
+          <div className="admin-applications-alert error">
+            {error}
+          </div>
+        )}
 
-        <h2>
-          Applications ({filteredApplications.length})
-        </h2>
+        {success && (
+          <div className="admin-applications-alert success">
+            {success}
+          </div>
+        )}
 
-        {filteredApplications.length === 0 ? (
-          <p>No matching applications found.</p>
-        ) : (
-          filteredApplications.map((application) => (
-            <div
-              key={application.application_id}
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: "10px",
-                padding: "20px",
-                marginBottom: "20px",
-              }}
-            >
-              <h3>{application.title}</h3>
+        <section className="admin-application-overview">
+          <div className="admin-application-heading">
+            <span>APPLICATION ANALYTICS</span>
+            <h2>Application Overview</h2>
+            <p>Track the current status of all student applications.</p>
+          </div>
 
-              <p>
-                <strong>Company:</strong>{" "}
-                {application.company}
-              </p>
-
-              <hr />
-
-              <h4>Student Information</h4>
-
-              <p>
-                <strong>Student Name:</strong>{" "}
-                {application.student_name}
-              </p>
-
-              <p>
-                <strong>Student Email:</strong>{" "}
-                {application.student_email}
-              </p>
-
-              <hr />
-
-              <p>
-                <strong>Application ID:</strong>{" "}
-                {application.application_id}
-              </p>
-
-              <p>
-                <strong>Applied On:</strong>{" "}
-                {application.applied_at
-                  ? new Date(application.applied_at).toLocaleDateString()
-                  : "Not available"}
-              </p>
-
-              <h4>Cover Letter</h4>
-
-              <p
-                style={{
-                  lineHeight: "1.6",
-                  overflowWrap: "anywhere",
-                }}
+          <div className="admin-application-stats-grid">
+            {statistics.map((item) => (
+              <article
+                className="admin-application-stat-card"
+                key={item.label}
               >
-                {application.cover_letter || "No cover letter provided."}
-              </p>
+                <div className="admin-application-stat-icon">
+                  {item.icon}
+                </div>
 
-              <hr />
+                <div>
+                  <strong>{item.count}</strong>
+                  <p>{item.label}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
-              <p>
-                <strong>Current Status:</strong>{" "}
-                {application.status}
-              </p>
+        <section className="admin-application-search-section">
+          <div className="admin-application-heading">
+            <span>APPLICATION DIRECTORY</span>
+            <h2>Find Applications</h2>
+            <p>Search by student, email, internship, or company.</p>
+          </div>
 
-              <label>
-                <strong>Update Application Status</strong>
+          <div className="admin-application-filters">
+            <div className="admin-application-search">
+              <label htmlFor="application-search">
+                Search Applications
+              </label>
+
+              <input
+                id="application-search"
+                type="text"
+                placeholder="Enter a name, email, internship..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+
+            <div className="admin-application-status-filter">
+              <label htmlFor="application-filter">
+                Filter by Status
               </label>
 
               <select
-                value={application.status}
-                disabled={updatingId === application.application_id}
-                onChange={(e) =>
-                  handleStatusChange(
-                    application.application_id,
-                    e.target.value
-                  )
-                }
-                style={{
-                  display: "block",
-                  width: "100%",
-                  padding: "12px",
-                  marginTop: "10px",
-                  marginBottom: "10px",
-                  borderRadius: "6px",
-                  border: "1px solid #ccc",
-                }}
+                id="application-filter"
+                value={selectedStatus}
+                onChange={(e) => setSelectedStatus(e.target.value)}
               >
+                <option value="All">All Applications</option>
+
                 {statuses.map((status) => (
                   <option key={status} value={status}>
                     {status}
                   </option>
                 ))}
               </select>
-
-              {updatingId === application.application_id && (
-                <p>Updating application status...</p>
-              )}
             </div>
-          ))
-        )}
+          </div>
+        </section>
 
-      </div>
+        <section className="admin-application-results">
+          <div className="admin-application-results-heading">
+            <div>
+              <span>REVIEW AND MANAGE</span>
+              <h2>Student Applications</h2>
+            </div>
+
+            <span className="admin-application-results-count">
+              {filteredApplications.length} Applications
+            </span>
+          </div>
+
+          {filteredApplications.length === 0 ? (
+            <div className="admin-application-empty">
+              <div>📂</div>
+              <h3>No matching applications</h3>
+              <p>
+                Try changing your search or status filter.
+              </p>
+            </div>
+          ) : (
+            <div className="admin-application-list">
+              {filteredApplications.map((application) => (
+                <article
+                  className="admin-application-card"
+                  key={application.application_id}
+                >
+                  <div className="admin-application-card-header">
+                    <div>
+                      <span className="admin-application-id">
+                        APPLICATION #{application.application_id}
+                      </span>
+
+                      <h3>{application.title}</h3>
+
+                      <p className="admin-application-company">
+                        {application.company}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`admin-application-status status-${(
+                        application.status || "Pending"
+                      ).toLowerCase()}`}
+                    >
+                      {application.status}
+                    </span>
+                  </div>
+
+                  <div className="admin-application-student">
+                    <div className="admin-application-avatar">
+                      {(application.student_name || "S")
+                        .charAt(0)
+                        .toUpperCase()}
+                    </div>
+
+                    <div>
+                      <span>APPLICANT</span>
+                      <h4>{application.student_name}</h4>
+                      <p>{application.student_email}</p>
+                    </div>
+                  </div>
+
+                  <div className="admin-application-date">
+                    <strong>Applied On:</strong>{" "}
+                    {application.applied_at
+                      ? new Date(application.applied_at).toLocaleDateString()
+                      : "Not available"}
+                  </div>
+
+                  <div className="admin-application-cover">
+                    <h4>Cover Letter</h4>
+
+                    <p>
+                      {application.cover_letter ||
+                        "No cover letter provided."}
+                    </p>
+                  </div>
+
+                  <div className="admin-application-update">
+                    <label
+                      htmlFor={`status-${application.application_id}`}
+                    >
+                      Update Application Status
+                    </label>
+
+                    <select
+                      id={`status-${application.application_id}`}
+                      value={application.status}
+                      disabled={
+                        updatingId === application.application_id
+                      }
+                      onChange={(e) =>
+                        handleStatusChange(
+                          application.application_id,
+                          e.target.value
+                        )
+                      }
+                    >
+                      {statuses.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+
+                    {updatingId === application.application_id && (
+                      <span className="admin-application-updating">
+                        Updating status...
+                      </span>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
     </div>
   );
 }
