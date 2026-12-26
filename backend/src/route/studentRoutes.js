@@ -6,37 +6,61 @@ const router = express.Router();
 const {
     registerStudent,
     loginStudent,
-    getStudentProfile
+    getStudentProfile,
+    updateStudentProfile,
+    deleteStudent,
+    forgotPassword,
+    resetPassword
 } = require("../controller/studentController");
 
-// Import authentication middleware
+// Authentication middleware
 const verifyToken = require("../middleware/authMiddleware");
 
-// Import image upload middleware
+// Image upload middleware
 const upload = require("../middleware/uploadMiddleware");
 
-// Student registration with mandatory profile picture
+// Handle image upload errors
+const handleProfileUpload = (req, res, next) => {
+    upload.single("profile_picture")(req, res, (error) => {
+        if (error) {
+            return res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        next();
+    });
+};
+
+// Student registration
 router.post(
     "/register",
-    (req, res, next) => {
-        upload.single("profile_picture")(req, res, (error) => {
-            if (error) {
-                return res.status(400).json({
-                    success: false,
-                    message: error.message
-                });
-            }
-
-            next();
-        });
-    },
+    handleProfileUpload,
     registerStudent
 );
 
 // Student login
 router.post("/login", loginStudent);
 
-// Get logged-in student's profile
+// Forgot password
+router.post("/forgot-password", forgotPassword);
+
+// Reset password
+router.post("/reset-password", resetPassword);
+
+// Get student profile
 router.get("/profile", verifyToken, getStudentProfile);
+
+// Update student profile
+router.put(
+    "/profile",
+    verifyToken,
+    handleProfileUpload,
+    updateStudentProfile
+);
+
+// Delete student account
+router.delete("/profile", verifyToken, deleteStudent);
 
 module.exports = router;
