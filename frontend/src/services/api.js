@@ -48,7 +48,7 @@ async function apiRequest(endpoint, options = {}) {
 }
 
 // ========================================
-// STUDENT REGISTRATION WITH PROFILE PICTURE
+// STUDENT REGISTRATION
 // ========================================
 
 export async function registerStudent(studentData) {
@@ -57,7 +57,10 @@ export async function registerStudent(studentData) {
   formData.append("name", studentData.name);
   formData.append("email", studentData.email);
   formData.append("password", studentData.password);
-  formData.append("profile_picture", studentData.profile_picture);
+
+  if (studentData.profile_picture) {
+    formData.append("profile_picture", studentData.profile_picture);
+  }
 
   const response = await fetch(`${API_BASE_URL}/register`, {
     method: "POST",
@@ -97,6 +100,49 @@ export async function loginStudent(loginData) {
 export async function getStudentProfile() {
   return apiRequest("/profile", {
     method: "GET",
+  });
+}
+
+// ========================================
+// UPDATE STUDENT PROFILE
+// ========================================
+
+export async function updateStudentProfile(profileData) {
+  const formData = new FormData();
+
+  formData.append("name", profileData.name);
+  formData.append("email", profileData.email);
+
+  if (profileData.profile_picture) {
+    formData.append("profile_picture", profileData.profile_picture);
+  }
+
+  const token = getToken();
+
+  const response = await fetch(`${API_BASE_URL}/profile`, {
+    method: "PUT",
+    headers: {
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: formData,
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.message || "Profile update failed.");
+  }
+
+  return data;
+}
+
+// ========================================
+// DELETE STUDENT ACCOUNT
+// ========================================
+
+export async function deleteStudentAccount() {
+  return apiRequest("/profile", {
+    method: "DELETE",
   });
 }
 
@@ -318,5 +364,27 @@ export async function getMySavedInternships() {
 export async function removeSavedInternship(internshipId) {
   return savedInternshipRequest(`/${internshipId}`, {
     method: "DELETE",
+  });
+}
+
+// ========================================
+// FORGOT PASSWORD
+// ========================================
+
+export async function forgotPassword(email) {
+  return apiRequest("/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+// ========================================
+// RESET PASSWORD
+// ========================================
+
+export async function resetPassword(token, password) {
+  return apiRequest("/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
   });
 }
