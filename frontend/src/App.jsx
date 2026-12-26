@@ -10,6 +10,8 @@ import Stats from "./components/Stats";
 // Pages
 import RegisterPage from "./pages/RegisterPage";
 import LoginPage from "./pages/LoginPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ProfilePage from "./pages/ProfilePage";
 import DashboardPage from "./pages/Dashboard";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -28,7 +30,7 @@ function App() {
 
       <main>
         <Routes>
-          {/* Home */}
+          {/* HOME PAGE */}
           <Route
             path="/"
             element={
@@ -39,32 +41,35 @@ function App() {
             }
           />
 
-          {/* Authentication */}
+          {/* AUTHENTICATION PAGES */}
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/login" element={<LoginPage />} />
-
-          {/* Student Pages */}
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/dashboard" element={<DashboardPage />} />
-
           <Route
-            path="/my-applications"
-            element={<MyApplications />}
+            path="/forgot-password"
+            element={<ForgotPasswordPage />}
+          />
+          <Route
+            path="/reset-password"
+            element={<ResetPasswordPage />}
           />
 
+          {/* STUDENT PAGES */}
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/my-applications" element={<MyApplications />} />
           <Route
             path="/my-saved-internships"
             element={<MySavedInternships />}
           />
 
-          {/* Internship Pages */}
+          {/* INTERNSHIP PAGES */}
           <Route path="/internships" element={<InternshipsPage />} />
           <Route
             path="/internships/:id"
             element={<InternshipDetailsPage />}
           />
 
-          {/* Admin Pages */}
+          {/* ADMIN PAGES */}
           <Route path="/admin" element={<AdminDashboard />} />
           <Route
             path="/admin/internships"
@@ -75,10 +80,10 @@ function App() {
             element={<AdminApplications />}
           />
 
-          {/* Other Pages */}
+          {/* OTHER PAGES */}
           <Route path="/terms" element={<TermsPage />} />
 
-          {/* 404 */}
+          {/* 404 PAGE */}
           <Route
             path="*"
             element={
