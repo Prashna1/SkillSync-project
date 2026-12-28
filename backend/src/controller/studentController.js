@@ -39,9 +39,6 @@ const registerStudent = (req, res) => {
         });
     }
 
-    name = name.trim();
-    email = email.trim().toLowerCase();
-
     if (
         typeof name !== "string" ||
         typeof email !== "string" ||
@@ -54,6 +51,9 @@ const registerStudent = (req, res) => {
             message: "Fields cannot contain only spaces"
         });
     }
+
+    name = name.trim();
+    email = email.trim().toLowerCase();
 
     if (name.length < 2 || name.length > 100) {
         removeUploadedFile();
@@ -101,7 +101,7 @@ const registerStudent = (req, res) => {
                     console.error("Registration error:", err);
                     removeUploadedFile();
 
-                    if (err.code === "ER_DUP_ENTRY") {
+                    if (err.code === "23505") {
                         return res.status(409).json({
                             success: false,
                             message: "Email is already registered"
@@ -123,7 +123,6 @@ const registerStudent = (req, res) => {
         );
     });
 };
-
 
 // Student login
 const loginStudent = (req, res) => {
@@ -196,7 +195,6 @@ const loginStudent = (req, res) => {
         });
     });
 };
-
 
 // Request password reset
 const forgotPassword = (req, res) => {
@@ -275,11 +273,7 @@ const forgotPassword = (req, res) => {
                                 html: `
                                     <h2>Reset Your SkillSync Password</h2>
                                     <p>We received a request to reset your password.</p>
-                                    <p>
-                                        <a href="${resetLink}">
-                                            Reset My Password
-                                        </a>
-                                    </p>
+                                    <p><a href="${resetLink}">Reset My Password</a></p>
                                     <p>This link expires in 15 minutes.</p>
                                     <p>If you did not request this, ignore this email.</p>
                                 `
@@ -299,7 +293,6 @@ const forgotPassword = (req, res) => {
         );
     });
 };
-
 
 // Reset password
 const resetPassword = (req, res) => {
@@ -355,7 +348,7 @@ const resetPassword = (req, res) => {
                 resetRecord.student_id,
                 passwordHash,
                 (updateErr, result) => {
-                    if (updateErr || result.affectedRows !== 1) {
+                    if (updateErr || result.rowCount !== 1) {
                         console.error("Password update error:", updateErr);
                         return res.status(500).json({
                             success: false,
@@ -385,7 +378,6 @@ const resetPassword = (req, res) => {
         });
     });
 };
-
 
 // Get logged-in student's profile
 const getStudentProfile = (req, res) => {
@@ -420,7 +412,6 @@ const getStudentProfile = (req, res) => {
         });
     });
 };
-
 
 // Update logged-in student's profile
 const updateStudentProfile = (req, res) => {
@@ -509,7 +500,7 @@ const updateStudentProfile = (req, res) => {
                             fs.unlink(req.file.path, () => {});
                         }
 
-                        if (updateErr.code === "ER_DUP_ENTRY") {
+                        if (updateErr.code === "23505") {
                             return res.status(409).json({
                                 success: false,
                                 message: "Email is already registered"
@@ -543,7 +534,6 @@ const updateStudentProfile = (req, res) => {
         });
     });
 };
-
 
 // Delete logged-in student's account
 const deleteStudent = (req, res) => {
@@ -583,7 +573,7 @@ const deleteStudent = (req, res) => {
                 });
             }
 
-            if (result.affectedRows === 0) {
+            if (result.rowCount === 0) {
                 return res.status(404).json({
                     success: false,
                     message: "Student not found"
@@ -608,7 +598,6 @@ const deleteStudent = (req, res) => {
         });
     });
 };
-
 
 module.exports = {
     registerStudent,
