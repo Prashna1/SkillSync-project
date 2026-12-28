@@ -1,3 +1,4 @@
+
 const { describe, it, beforeEach, afterEach } = require("node:test");
 const assert = require("node:assert/strict");
 const jwt = require("jsonwebtoken");
@@ -5,28 +6,39 @@ const bcrypt = require("bcrypt");
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test_secret_key";
 
-const verifyToken = require("../Middleware/authMiddleware");
-const studentModel = require("../models/studentModel");
+const verifyToken = require("../src/middleware/authMiddleware");
+const studentModel = require("../src/model/studentModel");
+
 const {
     registerStudent,
     loginStudent,
     getStudentProfile
-} = require("../controllers/studentController");
+} = require("../src/controller/studentController");
 
 function createMockRes() {
     const res = {
         statusCode: 200,
         body: null,
+
         status(code) {
             this.statusCode = code;
             return this;
         },
+
         json(payload) {
             this.body = payload;
             return this;
         }
     };
+
     return res;
+}
+
+function createMockFile() {
+    return {
+        filename: "test-profile.jpg",
+        path: "test-profile.jpg"
+    };
 }
 
 describe("authMiddleware (verifyToken)", () => {
@@ -45,7 +57,10 @@ describe("authMiddleware (verifyToken)", () => {
     });
 
     it("returns 401 when Authorization header does not start with Bearer", () => {
-        const req = { headers: { authorization: "Basic abc123" } };
+        const req = {
+            headers: { authorization: "Basic abc123" }
+        };
+
         const res = createMockRes();
         let nextCalled = false;
 
@@ -59,7 +74,10 @@ describe("authMiddleware (verifyToken)", () => {
     });
 
     it("returns 403 when token is invalid", () => {
-        const req = { headers: { authorization: "Bearer invalid.jwt.token" } };
+        const req = {
+            headers: { authorization: "Bearer invalid.jwt.token" }
+        };
+
         const res = createMockRes();
         let nextCalled = false;
 
@@ -73,10 +91,16 @@ describe("authMiddleware (verifyToken)", () => {
     });
 
     it("calls next and sets req.student when token is valid", () => {
-        const token = jwt.sign({ student_id: 42 }, process.env.JWT_SECRET, {
-            expiresIn: "1h"
-        });
-        const req = { headers: { authorization: `Bearer ${token}` } };
+        const token = jwt.sign(
+            { student_id: 42 },
+            process.env.JWT_SECRET,
+            { expiresIn: "1h" }
+        );
+
+        const req = {
+            headers: { authorization: `Bearer ${token}` }
+        };
+
         const res = createMockRes();
         let nextCalled = false;
 
@@ -107,42 +131,70 @@ describe("studentController", () => {
     });
 
     it("registerStudent rejects missing required fields with 400", () => {
-        const req = { body: { name: "Alice", email: "" } };
+        const req = {
+            body: { name: "Alice", email: "" }
+        };
+
         const res = createMockRes();
 
         registerStudent(req, res);
 
         assert.equal(res.statusCode, 400);
         assert.equal(res.body.success, false);
+        assert.equal(res.body.message, "Please fill all fields");
     });
 
     it("registerStudent rejects invalid email format with 400", () => {
         const req = {
-            body: { name: "Alice", email: "not-an-email", password: "password123" }
+            body: {
+                name: "Alice",
+                email: "not-an-email",
+                password: "password123"
+            },
+            file: createMockFile()
         };
+
         const res = createMockRes();
 
         registerStudent(req, res);
 
         assert.equal(res.statusCode, 400);
-        assert.equal(res.body.message, "Please enter a valid email address");
+        assert.equal(
+            res.body.message,
+            "Please enter a valid email address"
+        );
     });
 
-    it("registerStudent rejects short password (< 8 chars) with 400", () => {
+    it("registerStudent rejects short password with 400", () => {
         const req = {
-            body: { name: "Alice", email: "alice@example.com", password: "short" }
+            body: {
+                name: "Alice",
+                email: "alice@example.com",
+                password: "short"
+            },
+            file: createMockFile()
         };
+
         const res = createMockRes();
 
         registerStudent(req, res);
 
         assert.equal(res.statusCode, 400);
-        assert.equal(res.body.message, "Password must be at least 8 characters");
+        assert.equal(
+            res.body.message,
+            "Password must be at least 8 characters"
+        );
     });
 
     it("registerStudent returns 409 on duplicate email", (_, done) => {
-        studentModel.createStudent = (_name, _email, _hash, cb) => {
-            cb({ code: "ER_DUP_ENTRY" });
+        studentModel.createStudent = (
+            _name,
+            _email,
+            _hash,
+            _profilePicture,
+            cb
+        ) => {
+            cb({ code: "23505" });
         };
 
         const req = {
@@ -150,15 +202,27 @@ describe("studentController", () => {
                 name: "Alice",
                 email: "alice@example.com",
                 password: "password123"
-            }
+            },
+            file: createMockFile()
         };
+
         const res = createMockRes();
-        const origJson = res.json.bind(res);
+        const originalJson = res.json.bind(res);
+
         res.json = (payload) => {
-            origJson(payload);
-            assert.equal(res.statusCode, 409);
-            assert.equal(res.body.message, "Email is already registered");
-            done();
+            originalJson(payload);
+
+            try {
+                assert.equal(res.statusCode, 409);
+                assert.equal(
+                    res.body.message,
+                    "Email is already registered"
+                );
+                done();
+            } catch (error) {
+                done(error);
+            }
+
             return res;
         };
 
@@ -166,7 +230,13 @@ describe("studentController", () => {
     });
 
     it("registerStudent returns 201 on valid input", (_, done) => {
-        studentModel.createStudent = (_name, _email, _hash, cb) => {
+        studentModel.createStudent = (
+            _name,
+            _email,
+            _hash,
+            _profilePicture,
+            cb
+        ) => {
             cb(null);
         };
 
@@ -175,15 +245,28 @@ describe("studentController", () => {
                 name: "Alice",
                 email: "alice@example.com",
                 password: "password123"
-            }
+            },
+            file: createMockFile()
         };
+
         const res = createMockRes();
-        const origJson = res.json.bind(res);
+        const originalJson = res.json.bind(res);
+
         res.json = (payload) => {
-            origJson(payload);
-            assert.equal(res.statusCode, 201);
-            assert.equal(res.body.success, true);
-            done();
+            originalJson(payload);
+
+            try {
+                assert.equal(res.statusCode, 201);
+                assert.equal(res.body.success, true);
+                assert.equal(
+                    res.body.profile_picture,
+                    "/uploads/test-profile.jpg"
+                );
+                done();
+            } catch (error) {
+                done(error);
+            }
+
             return res;
         };
 
@@ -191,7 +274,10 @@ describe("studentController", () => {
     });
 
     it("loginStudent rejects missing email or password with 400", () => {
-        const req = { body: { email: "alice@example.com" } };
+        const req = {
+            body: { email: "alice@example.com" }
+        };
+
         const res = createMockRes();
 
         loginStudent(req, res);
@@ -201,41 +287,64 @@ describe("studentController", () => {
     });
 
     it("loginStudent returns 401 when email is not found", () => {
-        studentModel.getStudentByEmail = (_email, cb) => cb(null, []);
+        studentModel.getStudentByEmail = (_email, cb) => {
+            cb(null, []);
+        };
 
         const req = {
-            body: { email: "missing@example.com", password: "password123" }
+            body: {
+                email: "missing@example.com",
+                password: "password123"
+            }
         };
+
         const res = createMockRes();
 
         loginStudent(req, res);
 
         assert.equal(res.statusCode, 401);
-        assert.equal(res.body.message, "Invalid email or password");
+        assert.equal(
+            res.body.message,
+            "Invalid email or password"
+        );
     });
 
     it("loginStudent returns 401 when password is incorrect", (_, done) => {
         const hash = bcrypt.hashSync("correct_password", 4);
-        studentModel.getStudentByEmail = (_email, cb) =>
-            cb(null, [
-                {
-                    student_id: 1,
-                    name: "Alice",
-                    email: "alice@example.com",
-                    password_hash: hash
-                }
-            ]);
+
+        studentModel.getStudentByEmail = (_email, cb) => {
+            cb(null, [{
+                student_id: 1,
+                name: "Alice",
+                email: "alice@example.com",
+                password_hash: hash
+            }]);
+        };
 
         const req = {
-            body: { email: "alice@example.com", password: "wrong_password" }
+            body: {
+                email: "alice@example.com",
+                password: "wrong_password"
+            }
         };
+
         const res = createMockRes();
-        const origJson = res.json.bind(res);
+        const originalJson = res.json.bind(res);
+
         res.json = (payload) => {
-            origJson(payload);
-            assert.equal(res.statusCode, 401);
-            assert.equal(res.body.message, "Invalid email or password");
-            done();
+            originalJson(payload);
+
+            try {
+                assert.equal(res.statusCode, 401);
+                assert.equal(
+                    res.body.message,
+                    "Invalid email or password"
+                );
+                done();
+            } catch (error) {
+                done(error);
+            }
+
             return res;
         };
 
@@ -244,28 +353,41 @@ describe("studentController", () => {
 
     it("loginStudent returns 200 and JWT token on valid credentials", (_, done) => {
         const hash = bcrypt.hashSync("password123", 4);
-        studentModel.getStudentByEmail = (_email, cb) =>
-            cb(null, [
-                {
-                    student_id: 7,
-                    name: "Alice",
-                    email: "alice@example.com",
-                    password_hash: hash
-                }
-            ]);
+
+        studentModel.getStudentByEmail = (_email, cb) => {
+            cb(null, [{
+                student_id: 7,
+                name: "Alice",
+                email: "alice@example.com",
+                password_hash: hash,
+                role: "Student",
+                profile_picture: "/uploads/alice.jpg"
+            }]);
+        };
 
         const req = {
-            body: { email: "alice@example.com", password: "password123" }
+            body: {
+                email: "alice@example.com",
+                password: "password123"
+            }
         };
+
         const res = createMockRes();
-        const origJson = res.json.bind(res);
+        const originalJson = res.json.bind(res);
+
         res.json = (payload) => {
-            origJson(payload);
-            assert.equal(res.statusCode, 200);
-            assert.equal(res.body.success, true);
-            assert.ok(res.body.token);
-            assert.equal(res.body.student.student_id, 7);
-            done();
+            originalJson(payload);
+
+            try {
+                assert.equal(res.statusCode, 200);
+                assert.equal(res.body.success, true);
+                assert.ok(res.body.token);
+                assert.equal(res.body.student.student_id, 7);
+                done();
+            } catch (error) {
+                done(error);
+            }
+
             return res;
         };
 
@@ -273,9 +395,14 @@ describe("studentController", () => {
     });
 
     it("getStudentProfile returns 404 when student is not found", () => {
-        studentModel.getStudentById = (_id, cb) => cb(null, []);
+        studentModel.getStudentById = (_id, cb) => {
+            cb(null, []);
+        };
 
-        const req = { student: { student_id: 999 } };
+        const req = {
+            student: { student_id: 999 }
+        };
+
         const res = createMockRes();
 
         getStudentProfile(req, res);
@@ -285,10 +412,18 @@ describe("studentController", () => {
     });
 
     it("getStudentProfile returns 200 with student data when found", () => {
-        studentModel.getStudentById = (id, cb) =>
-            cb(null, [{ student_id: id, name: "Alice", email: "alice@example.com" }]);
+        studentModel.getStudentById = (id, cb) => {
+            cb(null, [{
+                student_id: id,
+                name: "Alice",
+                email: "alice@example.com"
+            }]);
+        };
 
-        const req = { student: { student_id: 7 } };
+        const req = {
+            student: { student_id: 7 }
+        };
+
         const res = createMockRes();
 
         getStudentProfile(req, res);
