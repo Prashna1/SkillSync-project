@@ -100,6 +100,48 @@ function DashboardPage() {
         </div>
       </section>
 
+      {/* Skill Assessment Card */}
+      <section className="dashboard-section">
+        <div className="dashboard-section-heading">
+          <h2>Improve Your Skills</h2>
+          <p>Discover your technical strengths and areas to improve.</p>
+        </div>
+
+        <div className="dashboard-assessment-card">
+          <div className="dashboard-assessment-content">
+            <span className="dashboard-assessment-tag">
+              SKILL DEVELOPMENT
+            </span>
+
+            <h2>Test Your Technical Skills</h2>
+
+            <p>
+              Take our 25-minute Skill Assessment covering HTML,
+              CSS, JavaScript, React, Node.js, Express and problem
+              solving. Get your score, category breakdown and
+              explanations after completing the assessment.
+            </p>
+
+            <div className="dashboard-assessment-details">
+              <span>20 Questions</span>
+              <span>25 Minutes</span>
+              <span>Instant Results</span>
+            </div>
+
+            <button
+              className="dashboard-primary-btn"
+              onClick={() => navigate("/skill-assessment")}
+            >
+              Start Skill Assessment
+            </button>
+          </div>
+
+          <div className="dashboard-assessment-icon">
+            <span>💻</span>
+          </div>
+        </div>
+      </section>
+
       {/* Student Information */}
       <section className="dashboard-section">
         <div className="dashboard-section-heading">
@@ -108,7 +150,6 @@ function DashboardPage() {
         </div>
 
         <div className="dashboard-profile-card">
-
           <div className="dashboard-profile-top">
             <div className="dashboard-profile-picture">
               {profilePictureUrl ? (
@@ -140,7 +181,6 @@ function DashboardPage() {
               </div>
 
               <div className="dashboard-info-grid">
-
                 <div className="dashboard-info-item">
                   <span>Email Address</span>
                   <strong>{student.email}</strong>
@@ -155,7 +195,6 @@ function DashboardPage() {
                   <span>Account Created</span>
                   <strong>{joinedDate}</strong>
                 </div>
-
               </div>
 
               <div className="dashboard-actions">
@@ -175,7 +214,6 @@ function DashboardPage() {
               </div>
             </div>
           </div>
-
         </div>
       </section>
 
