@@ -60,6 +60,10 @@ export default function Navbar() {
             <>
               <Link to="/dashboard">Student Dashboard</Link>
 
+              <Link to="/skill-assessment">
+                Skill Assessment
+              </Link>
+
               <Link to="/my-applications">
                 My Applications
               </Link>
