@@ -3,6 +3,7 @@ const API_BASE_URL = "http://localhost:5000/api/students";
 const INTERNSHIP_API_URL = "http://localhost:5000/api/internships";
 const APPLICATION_API_URL = "http://localhost:5000/api/applications";
 const SAVED_INTERNSHIP_API_URL = "http://localhost:5000/api/saved-internships";
+const QUIZ_API_URL = "http://localhost:5000/api/quiz";
 
 const TOKEN_KEY = "skillsync_token";
 
@@ -11,15 +12,15 @@ const TOKEN_KEY = "skillsync_token";
 // ========================================
 
 export function saveToken(token) {
-  localStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(TOKEN_KEY, token);
 }
 
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+    return localStorage.getItem(TOKEN_KEY);
 }
 
 export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
 }
 
 // ========================================
@@ -27,24 +28,24 @@ export function clearToken() {
 // ========================================
 
 async function apiRequest(endpoint, options = {}) {
-  const token = getToken();
+    const token = getToken();
 
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options.headers,
-    },
-  });
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+            ...options.headers
+        }
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "Something went wrong.");
-  }
+    if (!response.ok) {
+        throw new Error(data.message || "Something went wrong.");
+    }
 
-  return data;
+    return data;
 }
 
 // ========================================
@@ -52,28 +53,28 @@ async function apiRequest(endpoint, options = {}) {
 // ========================================
 
 export async function registerStudent(studentData) {
-  const formData = new FormData();
+    const formData = new FormData();
 
-  formData.append("name", studentData.name);
-  formData.append("email", studentData.email);
-  formData.append("password", studentData.password);
+    formData.append("name", studentData.name);
+    formData.append("email", studentData.email);
+    formData.append("password", studentData.password);
 
-  if (studentData.profile_picture) {
-    formData.append("profile_picture", studentData.profile_picture);
-  }
+    if (studentData.profile_picture) {
+        formData.append("profile_picture", studentData.profile_picture);
+    }
 
-  const response = await fetch(`${API_BASE_URL}/register`, {
-    method: "POST",
-    body: formData,
-  });
+    const response = await fetch(`${API_BASE_URL}/register`, {
+        method: "POST",
+        body: formData
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "Registration failed.");
-  }
+    if (!response.ok) {
+        throw new Error(data.message || "Registration failed.");
+    }
 
-  return data;
+    return data;
 }
 
 // ========================================
@@ -81,16 +82,16 @@ export async function registerStudent(studentData) {
 // ========================================
 
 export async function loginStudent(loginData) {
-  const data = await apiRequest("/login", {
-    method: "POST",
-    body: JSON.stringify(loginData),
-  });
+    const data = await apiRequest("/login", {
+        method: "POST",
+        body: JSON.stringify(loginData)
+    });
 
-  if (data.token) {
-    saveToken(data.token);
-  }
+    if (data.token) {
+        saveToken(data.token);
+    }
 
-  return data;
+    return data;
 }
 
 // ========================================
@@ -98,9 +99,9 @@ export async function loginStudent(loginData) {
 // ========================================
 
 export async function getStudentProfile() {
-  return apiRequest("/profile", {
-    method: "GET",
-  });
+    return apiRequest("/profile", {
+        method: "GET"
+    });
 }
 
 // ========================================
@@ -108,32 +109,32 @@ export async function getStudentProfile() {
 // ========================================
 
 export async function updateStudentProfile(profileData) {
-  const formData = new FormData();
+    const formData = new FormData();
 
-  formData.append("name", profileData.name);
-  formData.append("email", profileData.email);
+    formData.append("name", profileData.name);
+    formData.append("email", profileData.email);
 
-  if (profileData.profile_picture) {
-    formData.append("profile_picture", profileData.profile_picture);
-  }
+    if (profileData.profile_picture) {
+        formData.append("profile_picture", profileData.profile_picture);
+    }
 
-  const token = getToken();
+    const token = getToken();
 
-  const response = await fetch(`${API_BASE_URL}/profile`, {
-    method: "PUT",
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
-    body: formData,
-  });
+    const response = await fetch(`${API_BASE_URL}/profile`, {
+        method: "PUT",
+        headers: {
+            ...(token && { Authorization: `Bearer ${token}` })
+        },
+        body: formData
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "Profile update failed.");
-  }
+    if (!response.ok) {
+        throw new Error(data.message || "Profile update failed.");
+    }
 
-  return data;
+    return data;
 }
 
 // ========================================
@@ -141,9 +142,9 @@ export async function updateStudentProfile(profileData) {
 // ========================================
 
 export async function deleteStudentAccount() {
-  return apiRequest("/profile", {
-    method: "DELETE",
-  });
+    return apiRequest("/profile", {
+        method: "DELETE"
+    });
 }
 
 // ========================================
@@ -151,7 +152,7 @@ export async function deleteStudentAccount() {
 // ========================================
 
 export function logoutStudent() {
-  clearToken();
+    clearToken();
 }
 
 // ========================================
@@ -159,24 +160,24 @@ export function logoutStudent() {
 // ========================================
 
 async function internshipRequest(endpoint, options = {}) {
-  const token = getToken();
+    const token = getToken();
 
-  const response = await fetch(`${INTERNSHIP_API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options.headers,
-    },
-  });
+    const response = await fetch(`${INTERNSHIP_API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+            ...options.headers
+        }
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "Internship request failed.");
-  }
+    if (!response.ok) {
+        throw new Error(data.message || "Internship request failed.");
+    }
 
-  return data;
+    return data;
 }
 
 // ========================================
@@ -184,9 +185,9 @@ async function internshipRequest(endpoint, options = {}) {
 // ========================================
 
 export async function getAllInternships() {
-  return internshipRequest("/", {
-    method: "GET",
-  });
+    return internshipRequest("/", {
+        method: "GET"
+    });
 }
 
 // ========================================
@@ -194,9 +195,9 @@ export async function getAllInternships() {
 // ========================================
 
 export async function getInternshipById(id) {
-  return internshipRequest(`/${id}`, {
-    method: "GET",
-  });
+    return internshipRequest(`/${id}`, {
+        method: "GET"
+    });
 }
 
 // ========================================
@@ -204,10 +205,10 @@ export async function getInternshipById(id) {
 // ========================================
 
 export async function createInternship(internship) {
-  return internshipRequest("/", {
-    method: "POST",
-    body: JSON.stringify(internship),
-  });
+    return internshipRequest("/", {
+        method: "POST",
+        body: JSON.stringify(internship)
+    });
 }
 
 // ========================================
@@ -215,10 +216,10 @@ export async function createInternship(internship) {
 // ========================================
 
 export async function updateInternship(id, internship) {
-  return internshipRequest(`/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(internship),
-  });
+    return internshipRequest(`/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(internship)
+    });
 }
 
 // ========================================
@@ -226,9 +227,9 @@ export async function updateInternship(id, internship) {
 // ========================================
 
 export async function deleteInternship(id) {
-  return internshipRequest(`/${id}`, {
-    method: "DELETE",
-  });
+    return internshipRequest(`/${id}`, {
+        method: "DELETE"
+    });
 }
 
 // ========================================
@@ -236,24 +237,24 @@ export async function deleteInternship(id) {
 // ========================================
 
 async function applicationRequest(endpoint, options = {}) {
-  const token = getToken();
+    const token = getToken();
 
-  const response = await fetch(`${APPLICATION_API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options.headers,
-    },
-  });
+    const response = await fetch(`${APPLICATION_API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+            ...options.headers
+        }
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "Application request failed.");
-  }
+    if (!response.ok) {
+        throw new Error(data.message || "Application request failed.");
+    }
 
-  return data;
+    return data;
 }
 
 // ========================================
@@ -261,12 +262,12 @@ async function applicationRequest(endpoint, options = {}) {
 // ========================================
 
 export async function applyForInternship(internshipId, coverLetter) {
-  return applicationRequest(`/apply/${internshipId}`, {
-    method: "POST",
-    body: JSON.stringify({
-      cover_letter: coverLetter,
-    }),
-  });
+    return applicationRequest(`/apply/${internshipId}`, {
+        method: "POST",
+        body: JSON.stringify({
+            cover_letter: coverLetter
+        })
+    });
 }
 
 // ========================================
@@ -274,9 +275,9 @@ export async function applyForInternship(internshipId, coverLetter) {
 // ========================================
 
 export async function getMyApplications() {
-  return applicationRequest("/my-applications", {
-    method: "GET",
-  });
+    return applicationRequest("/my-applications", {
+        method: "GET"
+    });
 }
 
 // ========================================
@@ -284,9 +285,9 @@ export async function getMyApplications() {
 // ========================================
 
 export async function getAllApplications() {
-  return applicationRequest("/all", {
-    method: "GET",
-  });
+    return applicationRequest("/all", {
+        method: "GET"
+    });
 }
 
 // ========================================
@@ -294,12 +295,10 @@ export async function getAllApplications() {
 // ========================================
 
 export async function updateApplicationStatus(applicationId, status) {
-  return applicationRequest(`/${applicationId}/status`, {
-    method: "PUT",
-    body: JSON.stringify({
-      status,
-    }),
-  });
+    return applicationRequest(`/${applicationId}/status`, {
+        method: "PUT",
+        body: JSON.stringify({ status })
+    });
 }
 
 // ========================================
@@ -307,9 +306,9 @@ export async function updateApplicationStatus(applicationId, status) {
 // ========================================
 
 export async function withdrawApplication(applicationId) {
-  return applicationRequest(`/${applicationId}/withdraw`, {
-    method: "DELETE",
-  });
+    return applicationRequest(`/${applicationId}/withdraw`, {
+        method: "DELETE"
+    });
 }
 
 // ========================================
@@ -317,24 +316,24 @@ export async function withdrawApplication(applicationId) {
 // ========================================
 
 async function savedInternshipRequest(endpoint, options = {}) {
-  const token = getToken();
+    const token = getToken();
 
-  const response = await fetch(`${SAVED_INTERNSHIP_API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...options.headers,
-    },
-  });
+    const response = await fetch(`${SAVED_INTERNSHIP_API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+            ...options.headers
+        }
+    });
 
-  const data = await response.json();
+    const data = await response.json();
 
-  if (!response.ok) {
-    throw new Error(data.message || "Saved internship request failed.");
-  }
+    if (!response.ok) {
+        throw new Error(data.message || "Saved internship request failed.");
+    }
 
-  return data;
+    return data;
 }
 
 // ========================================
@@ -342,9 +341,9 @@ async function savedInternshipRequest(endpoint, options = {}) {
 // ========================================
 
 export async function saveInternship(internshipId) {
-  return savedInternshipRequest(`/${internshipId}`, {
-    method: "POST",
-  });
+    return savedInternshipRequest(`/${internshipId}`, {
+        method: "POST"
+    });
 }
 
 // ========================================
@@ -352,9 +351,9 @@ export async function saveInternship(internshipId) {
 // ========================================
 
 export async function getMySavedInternships() {
-  return savedInternshipRequest("/", {
-    method: "GET",
-  });
+    return savedInternshipRequest("/", {
+        method: "GET"
+    });
 }
 
 // ========================================
@@ -362,9 +361,9 @@ export async function getMySavedInternships() {
 // ========================================
 
 export async function removeSavedInternship(internshipId) {
-  return savedInternshipRequest(`/${internshipId}`, {
-    method: "DELETE",
-  });
+    return savedInternshipRequest(`/${internshipId}`, {
+        method: "DELETE"
+    });
 }
 
 // ========================================
@@ -372,10 +371,10 @@ export async function removeSavedInternship(internshipId) {
 // ========================================
 
 export async function forgotPassword(email) {
-  return apiRequest("/forgot-password", {
-    method: "POST",
-    body: JSON.stringify({ email }),
-  });
+    return apiRequest("/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email })
+    });
 }
 
 // ========================================
@@ -383,8 +382,85 @@ export async function forgotPassword(email) {
 // ========================================
 
 export async function resetPassword(token, password) {
-  return apiRequest("/reset-password", {
-    method: "POST",
-    body: JSON.stringify({ token, password }),
-  });
+    return apiRequest("/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ token, password })
+    });
+}
+
+// ========================================
+// SKILL ASSESSMENT API REQUEST FUNCTION
+// ========================================
+
+async function quizRequest(endpoint, options = {}) {
+    const token = getToken();
+
+    const response = await fetch(`${QUIZ_API_URL}${endpoint}`, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(token && { Authorization: `Bearer ${token}` }),
+            ...options.headers
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.message || "Skill assessment request failed."
+        );
+    }
+
+    return data;
+}
+
+// ========================================
+// GET ASSESSMENT QUESTIONS
+// ========================================
+
+export async function getQuizQuestions() {
+    return quizRequest("/questions", {
+        method: "GET"
+    });
+}
+
+// ========================================
+// START ASSESSMENT ATTEMPT
+// ========================================
+
+export async function startQuizAttempt() {
+    return quizRequest("/start", {
+        method: "POST"
+    });
+}
+
+// ========================================
+// SUBMIT ASSESSMENT ANSWERS
+// Supports manual and automatic submission
+// ========================================
+
+export async function submitQuizAttempt(
+    attemptId,
+    answers,
+    automatic = false
+) {
+    return quizRequest("/submit", {
+        method: "POST",
+        body: JSON.stringify({
+            attempt_id: attemptId,
+            answers,
+            automatic
+        })
+    });
+}
+
+// ========================================
+// GET SUBMITTED ASSESSMENT RESULT
+// ========================================
+
+export async function getQuizResult(attemptId) {
+    return quizRequest(`/result/${attemptId}`, {
+        method: "GET"
+    });
 }
