@@ -88,7 +88,7 @@
   object-fit: cover;
 }
 
-/* Student Information */
+/* General Sections */
 .dashboard-section {
   margin-top: 38px;
 }
@@ -110,6 +110,91 @@
   margin: 0;
   font-size: 17px;
   color: #536487;
+}
+
+/* Skill Assessment Card */
+.dashboard-assessment-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 38px 42px;
+  border: 1px solid #d5e4ff;
+  border-radius: 20px;
+  background: linear-gradient(115deg, #e7f1ff, #ffffff);
+  box-shadow: 0 5px 20px rgba(26, 67, 130, 0.07);
+}
+
+.dashboard-assessment-content {
+  flex: 1;
+}
+
+.dashboard-assessment-tag {
+  display: inline-block;
+  padding: 7px 15px;
+  margin-bottom: 13px;
+  border-radius: 25px;
+  background: #d2e5ff;
+  color: #0751bd;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+}
+
+.dashboard-assessment-content h2 {
+  margin: 0 0 13px;
+  color: #102d61;
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 800;
+}
+
+.dashboard-assessment-content p {
+  max-width: 750px;
+  margin: 0 0 20px;
+  color: #536487;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.dashboard-assessment-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.dashboard-assessment-details span {
+  padding: 9px 16px;
+  border: 1px solid #c8dcff;
+  border-radius: 25px;
+  background: white;
+  color: #124b9e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dashboard-assessment-card .dashboard-primary-btn {
+  background: #0751c8;
+  color: white;
+}
+
+.dashboard-assessment-card .dashboard-primary-btn:hover {
+  background: #063c99;
+}
+
+.dashboard-assessment-icon {
+  width: 155px;
+  min-width: 155px;
+  height: 155px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  background: #d4e7ff;
+}
+
+.dashboard-assessment-icon span {
+  font-size: 75px;
 }
 
 /* Profile Card */
@@ -303,6 +388,20 @@
     border-left: none;
     padding-left: 0;
   }
+
+  .dashboard-assessment-card {
+    padding: 28px;
+  }
+
+  .dashboard-assessment-icon {
+    width: 120px;
+    min-width: 120px;
+    height: 120px;
+  }
+
+  .dashboard-assessment-icon span {
+    font-size: 60px;
+  }
 }
 
 /* Mobile */
@@ -337,6 +436,44 @@
 
   .dashboard-section-heading h2 {
     font-size: 27px;
+  }
+
+  .dashboard-assessment-card {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    padding: 24px 20px;
+  }
+
+  .dashboard-assessment-icon {
+    width: 85px;
+    min-width: 85px;
+    height: 85px;
+    border-radius: 20px;
+  }
+
+  .dashboard-assessment-icon span {
+    font-size: 45px;
+  }
+
+  .dashboard-assessment-content h2 {
+    font-size: 25px;
+  }
+
+  .dashboard-assessment-content p {
+    font-size: 15px;
+  }
+
+  .dashboard-assessment-details {
+    gap: 8px;
+  }
+
+  .dashboard-assessment-details span {
+    font-size: 12px;
+    padding: 8px 11px;
+  }
+
+  .dashboard-assessment-content .dashboard-primary-btn {
+    width: 100%;
   }
 
   .dashboard-profile-card {
