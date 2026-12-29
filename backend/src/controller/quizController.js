@@ -1,11 +1,11 @@
-
+﻿
 const quizModel = require("../model/quizModel");
 
 const TOTAL_QUESTIONS = 20;
 
 // TEMPORARY: 1 minute for automatic submission testing.
 // Restore to 25 * 60 after testing.
-const TIME_LIMIT_SECONDS = 60;
+const TIME_LIMIT_SECONDS = 25 * 60;
 
 const SUBMISSION_GRACE_SECONDS = 30;
 const AUTO_SUBMISSION_TOLERANCE_SECONDS = 2;
@@ -51,7 +51,7 @@ const startAttempt = (req, res) => {
 
     quizModel.createAttempt(studentId, (err, result) => {
         if (err) {
-            console.error("Start assessment database error:", err);
+            console.error("Start assessment error:", err);
 
             return res.status(500).json({
                 success: false,
@@ -59,11 +59,38 @@ const startAttempt = (req, res) => {
             });
         }
 
-        return res.status(201).json({
+        const startedAt = new Date(result.startedAt);
+
+        if (!Number.isFinite(startedAt.getTime())) {
+            return res.status(500).json({
+                success: false,
+                message: "Invalid assessment start time."
+            });
+        }
+
+        const elapsedSeconds = Math.max(
+            0,
+            Math.floor(
+                (Date.now() - startedAt.getTime()) / 1000
+            )
+        );
+
+        const remainingSeconds = Math.max(
+            0,
+            TIME_LIMIT_SECONDS - elapsedSeconds
+        );
+
+        return res.status(result.resumed ? 200 : 201).json({
             success: true,
-            message: "Assessment started successfully.",
+            message: result.resumed
+                ? "Existing assessment resumed successfully."
+                : "Assessment started successfully.",
             attempt_id: result.insertId,
-            started_at: result.startedAt
+            started_at: result.startedAt,
+            resumed: result.resumed,
+            time_limit_seconds: TIME_LIMIT_SECONDS,
+            remaining_seconds: remainingSeconds,
+            expired: remainingSeconds === 0
         });
     });
 };
@@ -499,3 +526,6 @@ module.exports = {
     submitAttempt,
     getAttemptResult
 };
+
+
+
