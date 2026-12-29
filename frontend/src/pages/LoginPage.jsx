@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginStudent } from "../services/api";
-import studentIllustration from "../assets/skillsync-student-illustration.png";
+import studentIllustration from "../assets/hero-image-skill.png";
 import "./LoginPage.css";
 
 export default function LoginPage() {
@@ -43,9 +43,8 @@ export default function LoginPage() {
       });
 
       navigate("/dashboard");
-
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -53,17 +52,15 @@ export default function LoginPage() {
 
   return (
     <div className="auth-wrapper">
-
       {/* LEFT PANEL */}
       <section className="auth-left">
-
         <div className="brand">
           <span className="brand-logo">S</span>
           <span>SkillSync</span>
         </div>
 
         <div className="gateway-label">
-          ✦ UNIVERSITY STUDENT GATEWAY
+          UNIVERSITY STUDENT GATEWAY
         </div>
 
         <h1 className="hero-heading">
@@ -94,19 +91,16 @@ export default function LoginPage() {
         </div>
 
         <div className="left-footer">
-          <span>● Over 10,000+ students validated</span>
-          <span>♧ Verified Campus Partners</span>
+          <span>Over 10,000+ students validated</span>
+          <span>Verified Campus Partners</span>
         </div>
-
       </section>
 
       {/* RIGHT PANEL */}
       <section className="auth-right">
-
         <div className="login-container">
-
           <div className="auth-tabs">
-            <span className="tab-active">Login •</span>
+            <span className="tab-active">Login</span>
             <Link to="/register">Sign Up</Link>
           </div>
 
@@ -124,7 +118,6 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} noValidate>
-
             <div className="login-form-group">
               <label htmlFor="email">EMAIL ADDRESS</label>
 
@@ -165,14 +158,14 @@ export default function LoginPage() {
                   type="button"
                   className="password-toggle"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  {showPassword ? "◉" : "◎"}
+                  {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
             </div>
 
             <div className="login-options">
-
               <label>
                 <input
                   type="checkbox"
@@ -185,7 +178,6 @@ export default function LoginPage() {
               <Link to="/forgot-password">
                 Forgot password?
               </Link>
-
             </div>
 
             <button
@@ -195,7 +187,6 @@ export default function LoginPage() {
             >
               {loading ? "Logging in..." : "Login →"}
             </button>
-
           </form>
 
           <div className="or-divider">
@@ -216,11 +207,8 @@ export default function LoginPage() {
             Don't have an account?
             <Link to="/register">Sign Up ›</Link>
           </div>
-
         </div>
-
       </section>
-
     </div>
   );
 }
