@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -8,6 +7,10 @@ const {
     submitAttempt,
     getAttemptResult
 } = require("../controller/quizController");
+
+const {
+    getAssessmentHistory
+} = require("../controller/quizHistoryController");
 
 const verifyToken = require("../middleware/authMiddleware");
 const allowRoles = require("../middleware/roleMiddleware");
@@ -23,6 +26,9 @@ router.post("/start", startAttempt);
 
 // Submit assessment answers
 router.post("/submit", submitAttempt);
+
+// Get all previous submitted assessment results
+router.get("/history", getAssessmentHistory);
 
 // Get a particular attempt's result
 router.get("/result/:attemptId", getAttemptResult);
