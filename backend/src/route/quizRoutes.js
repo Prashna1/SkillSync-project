@@ -1,4 +1,5 @@
 const express = require("express");
+
 const router = express.Router();
 
 const {
@@ -12,25 +13,44 @@ const {
     getAssessmentHistory
 } = require("../controller/quizHistoryController");
 
+const {
+    getAssessmentStatus
+} = require("../controller/quizStatusController");
+
 const verifyToken = require("../middleware/authMiddleware");
+
 const allowRoles = require("../middleware/roleMiddleware");
 
-// All assessment routes require an authenticated Student.
-router.use(verifyToken, allowRoles("Student"));
 
-// Get assessment questions
+// Only authenticated students can access assessments.
+router.use(
+    verifyToken,
+    allowRoles("Student")
+);
+
+
+// Get assessment questions.
 router.get("/questions", getQuestions);
 
-// Start a new attempt
+
+// Check unfinished assessment.
+router.get("/status", getAssessmentStatus);
+
+
+// Start or resume assessment.
 router.post("/start", startAttempt);
 
-// Submit assessment answers
+
+// Submit assessment.
 router.post("/submit", submitAttempt);
 
-// Get all previous submitted assessment results
+
+// Get assessment history.
 router.get("/history", getAssessmentHistory);
 
-// Get a particular attempt's result
+
+// Get detailed assessment result.
 router.get("/result/:attemptId", getAttemptResult);
+
 
 module.exports = router;

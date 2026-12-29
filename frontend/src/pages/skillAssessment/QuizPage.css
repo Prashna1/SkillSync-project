@@ -454,3 +454,326 @@
         padding: 16px;
     }
 }
+/* =========================================
+   SKILLSYNC QUESTION NAVIGATOR
+========================================= */
+
+.quiz-page .question-navigation-panel {
+    width: 100%;
+    min-width: 0;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    box-sizing: border-box;
+}
+
+.question-navigation-panel * {
+    box-sizing: border-box;
+}
+
+.question-navigation-panel svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+}
+
+/* NAVIGATOR HEADER */
+
+.qn-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 26px;
+}
+
+.qn-header-icon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf3ff;
+    color: #2563eb;
+    border-radius: 11px;
+    flex-shrink: 0;
+}
+
+.qn-header h3 {
+    margin: 0 0 5px;
+    color: #172554;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.qn-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* QUESTION NUMBER GRID */
+
+.question-navigation-panel .question-number-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.question-navigation-panel .question-number {
+    width: 100%;
+    aspect-ratio: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.question-navigation-panel .question-number.answered {
+    background: #e8f7ef;
+    border-color: #b7e4cd;
+    color: #15803d;
+}
+
+.question-navigation-panel .question-number.current {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+}
+
+.question-navigation-panel .question-number:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: #2563eb;
+}
+
+.question-navigation-panel .question-number:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
+.question-navigation-panel .question-number:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* STATUS LEGEND */
+
+.question-navigation-panel .navigator-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0;
+    margin: 22px 0;
+    border: none;
+}
+
+.question-navigation-panel .navigator-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: #64748b;
+}
+
+.question-navigation-panel .navigator-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.legend-current {
+    background: #2563eb;
+}
+
+.legend-answered {
+    background: #22c55e;
+}
+
+.legend-unanswered {
+    background: #cbd5e1;
+}
+
+/* ASSESSMENT PROGRESS */
+
+.qn-progress-section {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 22px;
+    margin-bottom: 22px;
+}
+
+.qn-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.qn-progress-heading h4 {
+    margin: 0;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.qn-progress-heading strong {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.qn-progress-track {
+    width: 100%;
+    height: 9px;
+    background: #eaf0fa;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.qn-progress-fill {
+    height: 100%;
+    background: #2563eb;
+    border-radius: 20px;
+    transition: width 0.35s ease;
+}
+
+/* ANSWERED AND REMAINING CARDS */
+
+.question-navigation-panel .navigator-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0 0 22px;
+    padding: 0;
+}
+
+.qn-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px 8px;
+    border-radius: 12px;
+}
+
+.qn-stat strong {
+    font-size: 28px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.qn-stat span {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.qn-answered {
+    background: #f0faf5;
+    border: 1px solid #dcfce7;
+    color: #15803d;
+}
+
+.qn-remaining {
+    background: #fff7ed;
+    border: 1px solid #ffedd5;
+    color: #c2410c;
+}
+
+.qn-answered svg {
+    color: #16a34a;
+}
+
+.qn-remaining svg {
+    color: #ea580c;
+}
+
+/* SUBMIT BUTTON */
+
+.question-navigation-panel .submit-quiz-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 14px 10px;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.question-navigation-panel .submit-quiz-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+.question-navigation-panel .submit-quiz-btn:hover:not(:disabled) {
+    background: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.question-navigation-panel .submit-quiz-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.question-navigation-panel .qn-submit-note {
+    margin: 12px 0 0;
+    color: #64748b;
+    text-align: center;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 900px) {
+    .quiz-page .question-navigation-panel {
+        width: 100%;
+    }
+
+    .question-navigation-panel .question-number {
+        aspect-ratio: auto;
+        min-height: 44px;
+    }
+
+    .question-navigation-panel .navigator-legend {
+        justify-content: flex-start;
+        gap: 18px;
+    }
+}
+
+@media (max-width: 600px) {
+    .quiz-page .question-navigation-panel {
+        padding: 18px;
+    }
+
+    .question-navigation-panel .question-number-grid {
+        gap: 8px;
+    }
+}
