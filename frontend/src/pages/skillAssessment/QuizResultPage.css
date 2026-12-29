@@ -601,3 +601,13 @@
         -webkit-print-color-adjust: exact;
     }
 }
+@media print {
+    .qr-layout .student-sidebar {
+        display: none !important;
+    }
+
+    .qr-layout .sp-main {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+}

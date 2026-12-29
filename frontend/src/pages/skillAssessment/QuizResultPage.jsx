@@ -1,3 +1,4 @@
+﻿import StudentSidebar from "../../components/StudentSidebar";
 import { useEffect, useState } from "react";
 import {
     NavLink,
@@ -315,49 +316,7 @@ export default function QuizResultPage() {
         <div className="sp-layout qr-layout">
 
             {/* SIDEBAR */}
-            <aside className="sp-sidebar">
-
-                <NavLink
-                    to="/dashboard"
-                    className="sp-brand"
-                >
-                    <img
-                        src="/skillsync-logo.jpg"
-                        alt="SkillSync"
-                    />
-                    <span>SkillSync</span>
-                </NavLink>
-
-                <nav className="sp-navigation">
-                    {menuItems.map(item => (
-                        <NavLink
-                            key={item.label}
-                            to={item.path}
-                            className={({ isActive }) =>
-                                `sp-nav-link ${
-                                    isActive ||
-                                    item.label === "Assessments"
-                                        ? "active"
-                                        : ""
-                                }`
-                            }
-                        >
-                            <Icon name={item.icon} />
-                            <span>{item.label}</span>
-                        </NavLink>
-                    ))}
-                </nav>
-
-                <div className="sp-sidebar-bottom">
-                    <button
-                        className="sp-nav-link sp-logout"
-                        onClick={handleLogout}
-                    >
-                        <Icon name="logout" />
-                        <span>Logout</span>
-                    </button>
-                </div>
-            </aside>
+            <StudentSidebar />
 
             <div className="sp-main">
 
