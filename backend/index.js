@@ -30,6 +30,10 @@ app.use("/api/students", studentRoutes);
 const internshipRoutes = require("./src/route/internshipRoutes");
 app.use("/api/internships", internshipRoutes);
 
+// Internship Skill Requirements routes
+const internshipSkillRoutes = require("./src/route/internshipSkillRoutes");
+app.use("/api/internships", internshipSkillRoutes);
+
 // Application routes
 const applicationRoutes = require("./src/route/applicationRoutes");
 app.use("/api/applications", applicationRoutes);
