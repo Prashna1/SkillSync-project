@@ -38,6 +38,14 @@ app.use("/api/applications", applicationRoutes);
 const savedInternshipRoutes = require("./src/route/savedInternshipRoutes");
 app.use("/api/saved-internships", savedInternshipRoutes);
 
+// Skill Assessment routes
+const quizRoutes = require("./src/route/quizRoutes");
+app.use("/api/quiz", quizRoutes);
+
+// Skill Management routes
+const skillRoutes = require("./src/route/skillRoutes");
+app.use("/api/skills", skillRoutes);
+
 // API test route
 app.get("/api/test", (req, res) => {
     res.json({
