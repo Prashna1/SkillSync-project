@@ -5,7 +5,7 @@ const path = require("path");
 // Load environment variables
 require("dotenv").config();
 
-// Connect to MySQL database
+// Connect to PostgreSQL database
 require("./src/config/db");
 
 const app = express();
@@ -49,6 +49,10 @@ app.use("/api/quiz", quizRoutes);
 // Skill Management routes
 const skillRoutes = require("./src/route/skillRoutes");
 app.use("/api/skills", skillRoutes);
+
+// Internship Matching routes
+const matchingRoutes = require("./src/route/matchingRoutes");
+app.use("/api/matching", matchingRoutes);
 
 // API test route
 app.get("/api/test", (req, res) => {
