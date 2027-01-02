@@ -1,0 +1,357 @@
+.student-skills {
+    min-width: 0;
+    text-align: left;
+}
+
+.student-skills-description {
+    margin: 8px 0 16px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* SUMMARY CARDS */
+
+.student-skills-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 24px 0;
+}
+
+.student-skills-summary > div {
+    padding: 20px;
+    background: #f5f8ff;
+    border: 1px solid #e0e8f7;
+    border-radius: 10px;
+}
+
+.student-skills-summary span {
+    display: block;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.student-skills-summary strong {
+    display: block;
+    margin-top: 10px;
+    color: #172033;
+    font-size: 28px;
+    font-weight: 750;
+}
+
+/* SKILL SECTIONS */
+
+.student-skills-section {
+    margin-top: 30px;
+}
+
+.student-skills-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.student-skills-heading h3 {
+    margin: 0;
+    color: #172033;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.student-skills-heading a {
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.student-skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* SKILL CARDS */
+
+.student-skill-card {
+    min-width: 0;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e3e8f1;
+    border-radius: 10px;
+}
+
+.student-skill-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.student-skill-top h4 {
+    margin: 0 0 7px;
+    color: #172033;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.student-skill-top p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.student-skill-source {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.student-skill-source.assessed {
+    background: #e8f1ff;
+    color: #2563eb;
+}
+
+.student-skill-source.reported {
+    background: #fff4df;
+    color: #a66b12;
+}
+
+/* PROFICIENCY BARS */
+
+.student-skill-score {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 22px 0 10px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.student-skill-score strong {
+    color: #172033;
+    font-size: 14px;
+}
+
+.student-skill-track {
+    width: 100%;
+    height: 8px;
+    overflow: hidden;
+    background: #e8edf5;
+    border-radius: 10px;
+}
+
+.student-skill-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.3s ease;
+}
+
+.student-skill-fill.assessed {
+    background: #2563eb;
+}
+
+.student-skill-fill.reported {
+    background: #d99a26;
+}
+
+/* EDIT AND REMOVE */
+
+.student-skill-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.student-skill-edit,
+.student-skill-remove {
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.student-skill-edit {
+    background: #edf3ff;
+    border: 1px solid #dce6ff;
+    color: #2563eb;
+}
+
+.student-skill-remove {
+    background: #fff0f0;
+    border: 1px solid #f3d0d0;
+    color: #b91c1c;
+}
+
+/* ADD AND EDIT FORM */
+
+.student-skill-form {
+    margin: 24px 0;
+    padding: 24px;
+    background: #f7faff;
+    border: 1px solid #dbe6f5;
+    border-radius: 12px;
+}
+
+.student-skill-form h3 {
+    margin: 0 0 22px;
+    color: #172033;
+    font-size: 18px;
+}
+
+.student-skill-form label {
+    display: block;
+    margin-bottom: 10px;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.student-skill-form select {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 24px;
+    background: #ffffff;
+    border: 1px solid #dce3ee;
+    border-radius: 7px;
+    color: #172033;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.student-skill-range-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.student-skill-range-label strong {
+    color: #2563eb;
+    font-size: 20px;
+}
+
+.student-skill-form input[type="range"] {
+    width: 100%;
+    margin: 12px 0;
+    accent-color: #2563eb;
+    cursor: pointer;
+}
+
+.student-skill-range-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #64748b;
+    font-size: 11px;
+    margin-bottom: 16px;
+}
+
+.student-skill-form .sp-form-actions {
+    margin-top: 20px;
+}
+
+/* EMPTY STATE */
+
+.student-skills-empty {
+    padding: 24px;
+    background: #f8fafc;
+    border: 1px dashed #dce3ee;
+    border-radius: 9px;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+/* RECOMMENDATIONS NOTICE */
+
+.student-skills-notice {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 30px;
+    padding: 22px;
+    background: #edf3ff;
+    border: 1px solid #dce6fa;
+    border-radius: 10px;
+}
+
+.student-skills-notice > div {
+    flex: 1;
+    min-width: 180px;
+}
+
+.student-skills-notice h3 {
+    margin: 0 0 8px;
+    color: #174a99;
+    font-size: 16px;
+}
+
+.student-skills-notice p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.student-skills-notice a {
+    padding: 12px 16px;
+    background: #2563eb;
+    border-radius: 7px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.student-skill-retry {
+    display: block;
+    margin-top: 10px;
+    padding: 7px 12px;
+    background: #ffffff;
+    border: 1px solid #f3d0d0;
+    border-radius: 6px;
+    color: #b91c1c;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1000px) {
+    .student-skills-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .student-skills-summary {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .student-skill-form,
+    .student-skill-card {
+        padding: 16px;
+    }
+
+    .student-skills-notice a {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .student-skill-fill {
+        transition: none;
+    }
+}
