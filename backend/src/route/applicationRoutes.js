@@ -1,12 +1,13 @@
-
 const express = require("express");
 const router = express.Router();
 
 const applicationController = require("../controller/applicationController");
+const applicantMatchingController = require("../controller/applicantMatchingController");
+
 const authMiddleware = require("../middleware/authMiddleware");
 const allowRoles = require("../middleware/roleMiddleware");
 
-// Student routes
+// Student: Apply for an internship
 router.post(
     "/apply/:internshipId",
     authMiddleware,
@@ -14,6 +15,7 @@ router.post(
     applicationController.applyForInternship
 );
 
+// Student: Get personal applications
 router.get(
     "/my-applications",
     authMiddleware,
@@ -29,7 +31,7 @@ router.delete(
     applicationController.withdrawApplication
 );
 
-// Admin routes
+// Admin: Get all applications
 router.get(
     "/all",
     authMiddleware,
@@ -37,6 +39,15 @@ router.get(
     applicationController.getAllApplications
 );
 
+// Admin: Get applicant skill matches
+router.get(
+    "/matches",
+    authMiddleware,
+    allowRoles("Admin"),
+    applicantMatchingController.getApplicantMatches
+);
+
+// Admin: Update application status
 router.put(
     "/:id/status",
     authMiddleware,

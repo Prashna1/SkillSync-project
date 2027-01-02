@@ -1,12 +1,18 @@
 import "./App.css";
-import { Routes, Route, useLocation } from "react-router-dom";
+
+import {
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+} from "react-router-dom";
 
 // Components
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import Stats from "./components/Stats";
 
-// Existing Pages
+// Pages
 import RegisterPage from "./pages/RegisterPage";
 import LoginPage from "./pages/LoginPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
@@ -21,6 +27,11 @@ import InternshipDetailsPage from "./pages/InternshipDetailsPage";
 import MyApplications from "./pages/MyApplications";
 import MySavedInternships from "./pages/MySavedInternships";
 import TermsPage from "./pages/TermsPage";
+import RecommendationsPage from "./pages/RecommendationsPage";
+
+// Features and About Pages
+import FeaturesPage from "./pages/FeaturesPage";
+import AboutPage from "./pages/AboutPage";
 
 // Skill Assessment Pages
 import SkillAssessmentPage from "./pages/skillAssessment/SkillAssessmentPage";
@@ -28,157 +39,194 @@ import QuizPage from "./pages/skillAssessment/QuizPage";
 import QuizResultPage from "./pages/skillAssessment/QuizResultPage";
 
 function App() {
-    const location = useLocation();
+  const location = useLocation();
 
-    const sidebarPages = [
-        "/dashboard",
-        "/profile",
-        "/skill-assessment"
-    ];
+  const sidebarPages = [
+    "/dashboard",
+    "/profile",
+    "/skill-assessment",
+    "/recommendations",
+  ];
 
-    const hideNavbar =
-        sidebarPages.includes(location.pathname) ||
-        location.pathname === "/skill-assessment/result" ||
-        location.pathname.startsWith("/skill-assessment/result/");
-
-    return (
-        <>
-            {!hideNavbar && <Navbar />}
-
-            <main>
-                <Routes>
-
-                    {/* HOME PAGE */}
-                    <Route
-                        path="/"
-                        element={
-                            <>
-                                <Hero />
-                                <Stats />
-                            </>
-                        }
-                    />
-
-                    {/* AUTHENTICATION PAGES */}
-                    <Route
-                        path="/register"
-                        element={<RegisterPage />}
-                    />
-
-                    <Route
-                        path="/login"
-                        element={<LoginPage />}
-                    />
-
-                    <Route
-                        path="/forgot-password"
-                        element={<ForgotPasswordPage />}
-                    />
-
-                    <Route
-                        path="/reset-password"
-                        element={<ResetPasswordPage />}
-                    />
-
-                    {/* STUDENT PAGES */}
-                    <Route
-                        path="/profile"
-                        element={<ProfilePage />}
-                    />
-
-                    <Route
-                        path="/dashboard"
-                        element={<DashboardPage />}
-                    />
-
-                    <Route
-                        path="/my-applications"
-                        element={<MyApplications />}
-                    />
-
-                    <Route
-                        path="/my-saved-internships"
-                        element={<MySavedInternships />}
-                    />
-
-                    {/* SKILL ASSESSMENT PAGES */}
-                    <Route
-                        path="/skill-assessment"
-                        element={<SkillAssessmentPage />}
-                    />
-
-                    <Route
-                        path="/skill-assessment/quiz"
-                        element={<QuizPage />}
-                    />
-
-                    <Route
-                        path="/skill-assessment/result"
-                        element={<QuizResultPage />}
-                    />
-
-                    <Route
-                        path="/skill-assessment/result/:attemptId"
-                        element={<QuizResultPage />}
-                    />
-
-                    {/* INTERNSHIP PAGES */}
-                    <Route
-                        path="/internships"
-                        element={<InternshipsPage />}
-                    />
-
-                    <Route
-                        path="/internships/:id"
-                        element={<InternshipDetailsPage />}
-                    />
-
-                    {/* ADMIN PAGES */}
-                    <Route
-                        path="/admin"
-                        element={<AdminDashboard />}
-                    />
-
-                    <Route
-                        path="/admin/internships"
-                        element={<AdminInternships />}
-                    />
-
-                    <Route
-                        path="/admin/applications"
-                        element={<AdminApplications />}
-                    />
-
-                    {/* OTHER PAGES */}
-                    <Route
-                        path="/terms"
-                        element={<TermsPage />}
-                    />
-
-                    {/* 404 PAGE */}
-                    <Route
-                        path="*"
-                        element={
-                            <div
-                                style={{
-                                    textAlign: "center",
-                                    padding: "60px"
-                                }}
-                            >
-                                <h1>404 - Page Not Found</h1>
-
-                                <p>
-                                    The page you are looking for
-                                    does not exist.
-                                </p>
-                            </div>
-                        }
-                    />
-
-                </Routes>
-            </main>
-        </>
+  const hideNavbar =
+    sidebarPages.includes(location.pathname) ||
+    location.pathname === "/skill-assessment/result" ||
+    location.pathname.startsWith(
+      "/skill-assessment/result/"
     );
+
+  return (
+    <>
+      {!hideNavbar && <Navbar />}
+
+      <main>
+        <Routes>
+          {/* HOME PAGE */}
+
+          <Route
+            path="/"
+            element={
+              location.hash === "#features" ? (
+                <Navigate to="/features" replace />
+              ) : location.hash === "#about" ? (
+                <Navigate to="/about" replace />
+              ) : (
+                <>
+                  <Hero />
+                  <Stats />
+                </>
+              )
+            }
+          />
+
+          {/* PUBLIC PAGES */}
+
+          <Route
+            path="/features"
+            element={<FeaturesPage />}
+          />
+
+          <Route
+            path="/about"
+            element={<AboutPage />}
+          />
+
+          {/* AUTHENTICATION PAGES */}
+
+          <Route
+            path="/register"
+            element={<RegisterPage />}
+          />
+
+          <Route
+            path="/login"
+            element={<LoginPage />}
+          />
+
+          <Route
+            path="/forgot-password"
+            element={<ForgotPasswordPage />}
+          />
+
+          <Route
+            path="/reset-password"
+            element={<ResetPasswordPage />}
+          />
+
+          {/* STUDENT PAGES */}
+
+          <Route
+            path="/profile"
+            element={<ProfilePage />}
+          />
+
+          <Route
+            path="/dashboard"
+            element={<DashboardPage />}
+          />
+
+          <Route
+            path="/my-applications"
+            element={<MyApplications />}
+          />
+
+          <Route
+            path="/my-saved-internships"
+            element={<MySavedInternships />}
+          />
+
+          <Route
+            path="/recommendations"
+            element={<RecommendationsPage />}
+          />
+
+          {/* SKILL ASSESSMENT PAGES */}
+
+          <Route
+            path="/skill-assessment"
+            element={<SkillAssessmentPage />}
+          />
+
+          <Route
+            path="/skill-assessment/quiz"
+            element={<QuizPage />}
+          />
+
+          <Route
+            path="/skill-assessment/result"
+            element={<QuizResultPage />}
+          />
+
+          <Route
+            path="/skill-assessment/result/:attemptId"
+            element={<QuizResultPage />}
+          />
+
+          {/* INTERNSHIP PAGES */}
+
+          <Route
+            path="/internships"
+            element={<InternshipsPage />}
+          />
+
+          <Route
+            path="/internships/:id"
+            element={<InternshipDetailsPage />}
+          />
+
+          {/* ADMIN PAGES */}
+
+          <Route
+            path="/admin"
+            element={<AdminDashboard />}
+          />
+
+          <Route
+            path="/admin-dashboard"
+            element={<Navigate to="/admin" replace />}
+          />
+
+          <Route
+            path="/admin/internships"
+            element={<AdminInternships />}
+          />
+
+          <Route
+            path="/admin/applications"
+            element={<AdminApplications />}
+          />
+
+          {/* OTHER PAGES */}
+
+          <Route
+            path="/terms"
+            element={<TermsPage />}
+          />
+
+          {/* 404 PAGE */}
+
+          <Route
+            path="*"
+            element={
+              <div
+                style={{
+                  textAlign: "center",
+                  padding: "60px",
+                }}
+              >
+                <h1>404 - Page Not Found</h1>
+
+                <p>
+                  The page you are looking for
+                  does not exist.
+                </p>
+              </div>
+            }
+          />
+        </Routes>
+      </main>
+    </>
+  );
 }
 
 export default App;
