@@ -22,6 +22,10 @@ app.get("/", (req, res) => {
     res.send("Welcome to SkillSync!");
 });
 
+// Student Skill routes
+const studentSkillRoutes = require("./src/route/studentSkillRoutes");
+app.use("/api/students/skills", studentSkillRoutes);
+
 // Student routes
 const studentRoutes = require("./src/route/studentRoutes");
 app.use("/api/students", studentRoutes);

@@ -159,7 +159,7 @@ export default function StudentSidebar({ onSettings }) {
                 )}
 
                 <NavLink
-                    to="/internships"
+                    to="/recommendations"
                     className={linkClass}
                 >
                     <Icon name="recommendation" />
