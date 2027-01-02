@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import {
   getAllInternships,
   createInternship,
@@ -8,6 +8,9 @@ import {
   deleteInternship,
   getStudentProfile,
 } from "../services/api";
+
+import AdminSkillRequirements from "../components/AdminSkillRequirements";
+
 import "./AdminInternships.css";
 
 const emptyForm = {
@@ -25,9 +28,14 @@ function AdminInternships() {
 
   const [internships, setInternships] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [authorized, setAuthorized] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [removingId, setRemovingId] = useState(null);
+
+  const [selectedInternship, setSelectedInternship] =
+    useState(null);
+
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -41,6 +49,8 @@ function AdminInternships() {
           navigate("/dashboard");
           return;
         }
+
+        setAuthorized(true);
 
         await fetchInternships();
       } catch {
@@ -56,9 +66,12 @@ function AdminInternships() {
   const fetchInternships = async () => {
     try {
       const response = await getAllInternships();
+
       setInternships(response.internships || []);
     } catch (err) {
-      setError(err.message || "Unable to load internships.");
+      setError(
+        err.message || "Unable to load internships."
+      );
     }
   };
 
@@ -79,29 +92,47 @@ function AdminInternships() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (submitting) return;
+
     try {
       setSubmitting(true);
       setError("");
       setSuccess("");
 
-      if (editingId) {
-        const response = await updateInternship(editingId, form);
-        setSuccess(response.message || "Internship updated successfully!");
+      if (editingId !== null) {
+        const response = await updateInternship(
+          editingId,
+          form
+        );
+
+        setSuccess(
+          response.message ||
+            "Internship updated successfully!"
+        );
       } else {
         const response = await createInternship(form);
-        setSuccess(response.message || "Internship added successfully!");
+
+        setSuccess(
+          response.message ||
+            "Internship added successfully!"
+        );
       }
 
       resetForm();
+
       await fetchInternships();
     } catch (err) {
-      setError(err.message || "Unable to save internship.");
+      setError(
+        err.message || "Unable to save internship."
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleEdit = (internship) => {
+    setSelectedInternship(null);
+
     setEditingId(internship.internship_id);
 
     setForm({
@@ -111,18 +142,46 @@ function AdminInternships() {
       required_skills: internship.required_skills || "",
       location: internship.location || "",
       internship_type: internship.internship_type || "",
-      application_deadline: internship.application_deadline
-        ? String(internship.application_deadline).slice(0, 10)
-        : "",
+      application_deadline:
+        internship.application_deadline
+          ? String(
+              internship.application_deadline
+            ).slice(0, 10)
+          : "",
     });
 
     setError("");
     setSuccess("");
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  const handleManageSkills = (internship) => {
+    setError("");
+    setSuccess("");
+
+    setSelectedInternship(internship);
+
+    requestAnimationFrame(() => {
+      document
+        .getElementById("admin-skill-requirements")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    });
+  };
+
+  const handleCloseSkills = () => {
+    setSelectedInternship(null);
   };
 
   const handleDelete = async (id) => {
+    if (removingId !== null || submitting) return;
+
     const confirmed = window.confirm(
       "Are you sure you want to delete this internship?"
     );
@@ -139,17 +198,30 @@ function AdminInternships() {
       setInternships((previous) =>
         previous.filter(
           (internship) =>
-            Number(internship.internship_id) !== Number(id)
+            Number(internship.internship_id) !==
+            Number(id)
         )
       );
 
-      if (editingId === id) {
+      if (Number(editingId) === Number(id)) {
         resetForm();
       }
 
-      setSuccess(response.message || "Internship deleted successfully!");
+      if (
+        Number(selectedInternship?.internship_id) ===
+        Number(id)
+      ) {
+        setSelectedInternship(null);
+      }
+
+      setSuccess(
+        response.message ||
+          "Internship deleted successfully!"
+      );
     } catch (err) {
-      setError(err.message || "Unable to delete internship.");
+      setError(
+        err.message || "Unable to delete internship."
+      );
     } finally {
       setRemovingId(null);
     }
@@ -159,13 +231,18 @@ function AdminInternships() {
     return (
       <div className="admin-internships-loading">
         <div className="admin-internships-spinner"></div>
+
         <p>Checking admin access...</p>
       </div>
     );
   }
 
+  if (!authorized) return null;
+
   return (
     <div className="admin-internships-page">
+      {/* HERO SECTION */}
+
       <section className="admin-internships-hero">
         <div className="admin-internships-hero-content">
           <span className="admin-internships-label">
@@ -175,19 +252,22 @@ function AdminInternships() {
           <h1>Internship Management</h1>
 
           <p>
-            Create opportunities, manage internship listings, and
-            connect students with their next career experience.
+            Create opportunities, manage internship
+            listings, and connect students with their
+            next career experience.
           </p>
 
           <div className="admin-internships-summary">
             <div>
               <strong>{internships.length}</strong>
+
               <span>Total Internships</span>
             </div>
 
             <div>
-              <strong>CRUD</strong>
-              <span>Management Tools</span>
+              <strong>Skills</strong>
+
+              <span>Matching Management</span>
             </div>
           </div>
         </div>
@@ -201,37 +281,67 @@ function AdminInternships() {
       </section>
 
       <main className="admin-internships-content">
+        {/* BACK BUTTON */}
+
         <button
           type="button"
           className="admin-back-button"
           onClick={() => navigate("/admin")}
         >
-          ← Back to Admin Dashboard
+          Back to Admin Dashboard
         </button>
 
-        {error && <div className="admin-alert admin-alert-error">{error}</div>}
-        {success && (
-          <div className="admin-alert admin-alert-success">{success}</div>
+        {/* ALERTS */}
+
+        {error && (
+          <div
+            className="admin-alert admin-alert-error"
+            role="alert"
+          >
+            {error}
+          </div>
         )}
+
+        {success && (
+          <div
+            className="admin-alert admin-alert-success"
+            role="status"
+          >
+            {success}
+          </div>
+        )}
+
+        {/* CREATE AND UPDATE INTERNSHIP */}
 
         <section className="admin-internship-form-section">
           <div className="admin-section-heading">
             <div>
               <span>OPPORTUNITY MANAGEMENT</span>
-              <h2>{editingId ? "Update Internship" : "Create New Internship"}</h2>
+
+              <h2>
+                {editingId !== null
+                  ? "Update Internship"
+                  : "Create New Internship"}
+              </h2>
             </div>
 
             <p>
-              {editingId
+              {editingId !== null
                 ? "Edit the selected internship information."
                 : "Fill in the details to publish a new opportunity."}
             </p>
           </div>
 
-          <form className="admin-internship-form" onSubmit={handleSubmit}>
+          <form
+            className="admin-internship-form"
+            onSubmit={handleSubmit}
+          >
             <div className="admin-form-grid">
               <div className="admin-form-group">
-                <label htmlFor="title">Internship Title *</label>
+                <label htmlFor="title">
+                  Internship Title *
+                </label>
+
                 <input
                   id="title"
                   name="title"
@@ -243,7 +353,10 @@ function AdminInternships() {
               </div>
 
               <div className="admin-form-group">
-                <label htmlFor="company_name">Company Name *</label>
+                <label htmlFor="company_name">
+                  Company Name *
+                </label>
+
                 <input
                   id="company_name"
                   name="company_name"
@@ -255,7 +368,10 @@ function AdminInternships() {
               </div>
 
               <div className="admin-form-group">
-                <label htmlFor="location">Location</label>
+                <label htmlFor="location">
+                  Location
+                </label>
+
                 <input
                   id="location"
                   name="location"
@@ -266,17 +382,31 @@ function AdminInternships() {
               </div>
 
               <div className="admin-form-group">
-                <label htmlFor="internship_type">Internship Type</label>
+                <label htmlFor="internship_type">
+                  Internship Type
+                </label>
+
                 <select
                   id="internship_type"
                   name="internship_type"
                   value={form.internship_type}
                   onChange={handleChange}
                 >
-                  <option value="">Select internship type</option>
-                  <option value="Remote">Remote</option>
-                  <option value="On-site">On-site</option>
-                  <option value="Hybrid">Hybrid</option>
+                  <option value="">
+                    Select internship type
+                  </option>
+
+                  <option value="Remote">
+                    Remote
+                  </option>
+
+                  <option value="On-site">
+                    On-site
+                  </option>
+
+                  <option value="Hybrid">
+                    Hybrid
+                  </option>
                 </select>
               </div>
 
@@ -284,6 +414,7 @@ function AdminInternships() {
                 <label htmlFor="application_deadline">
                   Application Deadline
                 </label>
+
                 <input
                   id="application_deadline"
                   type="date"
@@ -294,7 +425,10 @@ function AdminInternships() {
               </div>
 
               <div className="admin-form-group">
-                <label htmlFor="required_skills">Required Skills</label>
+                <label htmlFor="required_skills">
+                  Required Skills (Description)
+                </label>
+
                 <input
                   id="required_skills"
                   name="required_skills"
@@ -305,7 +439,10 @@ function AdminInternships() {
               </div>
 
               <div className="admin-form-group admin-form-full">
-                <label htmlFor="description">Internship Description *</label>
+                <label htmlFor="description">
+                  Internship Description *
+                </label>
+
                 <textarea
                   id="description"
                   name="description"
@@ -318,20 +455,29 @@ function AdminInternships() {
               </div>
             </div>
 
+            <div className="asr-notice">
+              After creating an internship, use the
+              Manage Skills button to configure
+              structured skill requirements for
+              personalized student matching.
+            </div>
+
             <div className="admin-form-actions">
               <button
                 type="submit"
                 className="admin-submit-button"
-                disabled={submitting}
+                disabled={
+                  submitting || removingId !== null
+                }
               >
                 {submitting
                   ? "Saving..."
-                  : editingId
+                  : editingId !== null
                     ? "Update Internship"
                     : "+ Add Internship"}
               </button>
 
-              {editingId && (
+              {editingId !== null && (
                 <button
                   type="button"
                   className="admin-cancel-button"
@@ -345,10 +491,42 @@ function AdminInternships() {
           </form>
         </section>
 
+        {/* STRUCTURED SKILL REQUIREMENTS */}
+
+        {selectedInternship && (
+          <section
+            id="admin-skill-requirements"
+            style={{
+              scrollMarginTop: "100px",
+            }}
+          >
+            <button
+              type="button"
+              className="admin-back-button"
+              onClick={handleCloseSkills}
+            >
+              Close Skill Management
+            </button>
+
+            <AdminSkillRequirements
+              key={selectedInternship.internship_id}
+              internshipId={
+                selectedInternship.internship_id
+              }
+              internshipTitle={
+                selectedInternship.title
+              }
+            />
+          </section>
+        )}
+
+        {/* INTERNSHIP LIST */}
+
         <section className="admin-internship-list-section">
           <div className="admin-section-heading">
             <div>
               <span>AVAILABLE RECORDS</span>
+
               <h2>All Internships</h2>
             </div>
 
@@ -359,9 +537,12 @@ function AdminInternships() {
 
           {internships.length === 0 ? (
             <div className="admin-no-internships">
-              <div>📋</div>
               <h3>No internships available</h3>
-              <p>Create your first internship using the form above.</p>
+
+              <p>
+                Create your first internship using
+                the form above.
+              </p>
             </div>
           ) : (
             <div className="admin-internships-grid">
@@ -372,7 +553,8 @@ function AdminInternships() {
                 >
                   <div className="admin-internship-card-top">
                     <span className="admin-internship-type">
-                      {internship.internship_type || "Internship"}
+                      {internship.internship_type ||
+                        "Internship"}
                     </span>
 
                     <span className="admin-internship-id">
@@ -393,18 +575,22 @@ function AdminInternships() {
                   <div className="admin-internship-meta">
                     <p>
                       <strong>Location:</strong>{" "}
-                      {internship.location || "Not specified"}
+                      {internship.location ||
+                        "Not specified"}
                     </p>
 
                     <p>
-                      <strong>Skills:</strong>{" "}
-                      {internship.required_skills || "Not specified"}
+                      <strong>Skills Description:</strong>{" "}
+                      {internship.required_skills ||
+                        "Not specified"}
                     </p>
 
                     <p>
                       <strong>Deadline:</strong>{" "}
                       {internship.application_deadline
-                        ? String(internship.application_deadline).slice(0, 10)
+                        ? String(
+                            internship.application_deadline
+                          ).slice(0, 10)
                         : "Not specified"}
                     </p>
                   </div>
@@ -413,19 +599,52 @@ function AdminInternships() {
                     <button
                       type="button"
                       className="admin-edit-button"
-                      onClick={() => handleEdit(internship)}
-                      disabled={removingId !== null || submitting}
+                      onClick={() =>
+                        handleEdit(internship)
+                      }
+                      disabled={
+                        removingId !== null ||
+                        submitting
+                      }
                     >
                       Edit
                     </button>
 
                     <button
                       type="button"
-                      className="admin-delete-button"
-                      onClick={() => handleDelete(internship.internship_id)}
-                      disabled={removingId !== null || submitting}
+                      className="admin-submit-button"
+                      onClick={() =>
+                        handleManageSkills(internship)
+                      }
+                      disabled={
+                        removingId !== null ||
+                        submitting
+                      }
+                      style={{
+                        flex: 1,
+                        padding: "10px 12px",
+                        minHeight: "40px",
+                      }}
                     >
-                      {removingId === internship.internship_id
+                      Manage Skills
+                    </button>
+
+                    <button
+                      type="button"
+                      className="admin-delete-button"
+                      onClick={() =>
+                        handleDelete(
+                          internship.internship_id
+                        )
+                      }
+                      disabled={
+                        removingId !== null ||
+                        submitting ||
+                        selectedInternship !== null
+                      }
+                    >
+                      {removingId ===
+                      internship.internship_id
                         ? "Deleting..."
                         : "Delete"}
                     </button>
