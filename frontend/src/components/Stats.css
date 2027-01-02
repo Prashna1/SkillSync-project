@@ -1,19 +1,25 @@
-
 .stats-section {
   width: 100%;
   padding: 30px 5% 45px;
   background: #f7f9ff;
+  box-sizing: border-box;
+}
+
+.stats-section * {
+  box-sizing: border-box;
 }
 
 .stats-container {
+  width: 100%;
   max-width: 1250px;
-  margin: auto;
-  padding: 25px 35px;
+  margin: 0 auto;
+  padding: 30px 35px;
   background: #ffffff;
+  border: 1px solid #e8edf5;
   border-radius: 20px;
   box-shadow: 0 8px 30px rgba(30, 60, 120, 0.06);
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .stat-item {
@@ -21,8 +27,9 @@
   align-items: center;
   justify-content: center;
   gap: 18px;
-  padding: 5px 20px;
+  padding: 10px 20px;
   border-right: 1px solid #edf0f5;
+  min-width: 0;
 }
 
 .stat-item:last-child {
@@ -30,14 +37,19 @@
 }
 
 .stat-icon {
-  width: 55px;
-  height: 55px;
-  border-radius: 13px;
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  border-radius: 14px;
   background: #e8edff;
   color: #2563eb;
   display: grid;
   place-items: center;
-  font-size: 25px;
+}
+
+.stat-icon svg {
+  width: 28px;
+  height: 28px;
 }
 
 .stat-icon.purple {
@@ -46,24 +58,71 @@
 }
 
 .stat-item h2 {
-  font-size: 32px;
+  margin: 0 0 5px;
+  font-size: 30px;
+  line-height: 1.2;
   color: #101828;
   font-weight: 800;
 }
 
 .stat-item p {
-  font-size: 13px;
+  margin: 0;
+  font-size: 14px;
   color: #667085;
+  line-height: 1.5;
+}
+
+@media (max-width: 900px) {
+  .stats-container {
+    padding: 22px 15px;
+  }
+
+  .stat-item {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+  }
+
+  .stat-item h2 {
+    font-size: 25px;
+  }
+
+  .stat-item p {
+    font-size: 12px;
+  }
 }
 
 @media (max-width: 650px) {
+  .stats-section {
+    padding: 20px 18px 35px;
+  }
+
   .stats-container {
     grid-template-columns: 1fr;
-    gap: 20px;
+    padding: 15px 22px;
   }
 
   .stat-item {
     border-right: none;
+    border-bottom: 1px solid #edf0f5;
     justify-content: flex-start;
+    padding: 20px 5px;
+  }
+
+  .stat-item:last-child {
+    border-bottom: none;
+  }
+
+  .stat-item h2 {
+    font-size: 28px;
+  }
+
+  .stat-item p {
+    font-size: 14px;
   }
 }

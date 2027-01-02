@@ -1,12 +1,18 @@
-
 import { useEffect, useState } from "react";
-import "./Navbar.css";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+
 import {
   clearToken,
   getToken,
   getStudentProfile,
 } from "../services/api";
+
+import "./Navbar.css";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -14,13 +20,22 @@ export default function Navbar() {
 
   const [token, setToken] = useState(getToken());
   const [role, setRole] = useState("");
+  const [accountOpen, setAccountOpen] =
+    useState(false);
+  const [mobileOpen, setMobileOpen] =
+    useState(false);
 
   useEffect(() => {
+    let active = true;
+
     const currentToken = getToken();
+
     setToken(currentToken);
+    setRole("");
+    setAccountOpen(false);
+    setMobileOpen(false);
 
     if (!currentToken) {
-      setRole("");
       return;
     }
 
@@ -34,29 +49,66 @@ export default function Navbar() {
           response?.data ||
           response;
 
-        setRole(profile?.role || "");
+        if (active) {
+          setRole(profile?.role || "");
+        }
       } catch (error) {
-        console.error("Could not load user profile:", error);
+        if (active) {
+          setRole("");
+        }
+
+        console.error(
+          "Could not load user profile:",
+          error
+        );
       }
     };
 
     fetchProfile();
+
+    return () => {
+      active = false;
+    };
   }, [location.pathname]);
 
   const handleLogout = () => {
     clearToken();
     setToken(null);
     setRole("");
-    navigate("/login");
+    setAccountOpen(false);
+    setMobileOpen(false);
+    navigate("/login", { replace: true });
   };
 
-  const featuresLink =
-    token && role === "Student" ? "/features" : "/#features";
+  const studentLinks = [
+    { to: "/dashboard", label: "Dashboard" },
+    {
+      to: "/skill-assessment",
+      label: "Skill Assessment",
+    },
+    {
+      to: "/recommendations",
+      label: "Recommendations",
+    },
+    {
+      to: "/my-applications",
+      label: "My Applications",
+    },
+    {
+      to: "/my-saved-internships",
+      label: "Saved Internships",
+    },
+    { to: "/profile", label: "My Profile" },
+  ];
 
   return (
     <header className="navbar">
       <div className="navbar-inner">
-        <Link to="/" className="brand" aria-label="SkillSync Home">
+        <Link
+          to="/"
+          className="brand"
+          aria-label="SkillSync Home"
+        >
           <img
             src="/skillsync-logo.jpg"
             alt="SkillSync logo"
@@ -64,60 +116,129 @@ export default function Navbar() {
           />
         </Link>
 
-        <nav className="nav-links">
-          <Link to="/">Home</Link>
-          <Link to="/internships">Internships</Link>
-          <Link to={featuresLink}>Features</Link>
-          <Link to="/#about">About</Link>
+        <nav
+          className={`nav-links ${
+            mobileOpen ? "nav-mobile-open" : ""
+          }`}
+          aria-label="Main navigation"
+        >
+          <NavLink to="/" end>
+            Home
+          </NavLink>
 
-          {token && role === "Student" && (
-            <>
-              <Link to="/dashboard">Dashboard</Link>
-              <Link to="/skill-assessment">Skill Assessment</Link>
-              <Link to="/my-applications">My Applications</Link>
-              <Link to="/my-saved-internships">
-                My Saved Internships
-              </Link>
-            </>
-          )}
+          <NavLink to="/internships">
+            Internships
+          </NavLink>
+
+          <NavLink to="/features">
+            Features
+          </NavLink>
+
+          <NavLink to="/about">
+            About
+          </NavLink>
 
           {token && role === "Admin" && (
-            <Link to="/admin-dashboard">Admin Dashboard</Link>
+            <NavLink to="/admin">
+              Admin Dashboard
+            </NavLink>
           )}
         </nav>
 
         <div className="nav-actions">
           {!token ? (
             <>
-              <Link to="/login" className="login-link">
+              <Link
+                to="/login"
+                className="login-link"
+              >
                 Login
               </Link>
 
-              <Link to="/register" className="signup-button">
+              <Link
+                to="/register"
+                className="signup-button"
+              >
                 Sign Up
               </Link>
             </>
           ) : (
             <>
-              <Link
-                to="/profile"
-                className="profile-link"
-                aria-label="Profile"
-              >
-                <svg
-                  width="21"
-                  height="21"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+              {role === "Student" && (
+                <div
+                  className="nav-account"
+                  onBlur={(event) => {
+                    if (
+                      !event.currentTarget.contains(
+                        event.relatedTarget
+                      )
+                    ) {
+                      setAccountOpen(false);
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") {
+                      setAccountOpen(false);
+                    }
+                  }}
                 >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M5 21a7 7 0 0 1 14 0" />
-                </svg>
-              </Link>
+                  <button
+                    type="button"
+                    className="nav-account-button"
+                    aria-expanded={accountOpen}
+                    aria-controls="student-account-links"
+                    onClick={() =>
+                      setAccountOpen(
+                        (previous) => !previous
+                      )
+                    }
+                  >
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    >
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M5 21a7 7 0 0 1 14 0" />
+                    </svg>
+
+                    <span>My Account</span>
+
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
+
+                  {accountOpen && (
+                    <div
+                      className="nav-account-menu"
+                      id="student-account-links"
+                    >
+                      {studentLinks.map((link) => (
+                        <NavLink
+                          key={link.to}
+                          to={link.to}
+                          onClick={() =>
+                            setAccountOpen(false)
+                          }
+                        >
+                          {link.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               <button
                 className="logout-button"
@@ -127,6 +248,34 @@ export default function Navbar() {
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            className="nav-mobile-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
+            onClick={() =>
+              setMobileOpen(
+                (previous) => !previous
+              )
+            }
+          >
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              {mobileOpen ? (
+                <path d="m6 6 12 12M18 6 6 18" />
+              ) : (
+                <path d="M3 6h18M3 12h18M3 18h18" />
+              )}
+            </svg>
+          </button>
         </div>
       </div>
     </header>

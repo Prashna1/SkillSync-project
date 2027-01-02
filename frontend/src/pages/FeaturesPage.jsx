@@ -1,190 +1,168 @@
-
 import { Link } from "react-router-dom";
-import "./FeaturesPage.css";
+import "./PlatformPages.css";
 
 const features = [
   {
     number: "01",
-    category: "ASSESSMENT",
-    title: "Skill Assessment",
+    title: "Technical Skill Assessment",
     description:
-      "Evaluate your technical knowledge through skill-based assessments and discover where you can improve.",
-    link: "/skill-assessment",
-    action: "Start Assessment",
-    className: "assessment",
+      "Evaluate your technical knowledge through 20 questions across five technical categories.",
+    points: [
+      "25-minute assessment",
+      "Instant results and explanations",
+      "Performance history",
+    ],
   },
   {
     number: "02",
-    category: "OPPORTUNITIES",
-    title: "Explore Internships",
+    title: "Personalized Internship Matching",
     description:
-      "Discover internship opportunities that match your interests, skills, and career goals.",
-    link: "/internships",
-    action: "Browse Internships",
-    className: "internships",
+      "Discover internships based on your assessed and self-reported skills.",
+    points: [
+      "Personalized match percentages",
+      "Ranked internship recommendations",
+      "Weighted skill requirements",
+    ],
   },
   {
     number: "03",
-    category: "APPLICATIONS",
-    title: "Application Tracking",
+    title: "Skill Gap Analysis",
     description:
-      "Keep track of your submitted internship applications and check their latest status.",
-    link: "/my-applications",
-    action: "View Applications",
-    className: "applications",
+      "Understand which skills you already have and which ones you need to improve.",
+    points: [
+      "Required proficiency comparison",
+      "Missing skill identification",
+      "Personalized learning suggestions",
+    ],
   },
   {
     number: "04",
-    category: "BOOKMARKS",
-    title: "Saved Internships",
+    title: "Internship Applications",
     description:
-      "Save interesting internship opportunities and easily find them whenever you need them.",
-    link: "/my-saved-internships",
-    action: "View Saved",
-    className: "saved",
+      "Apply for suitable internships and manage your applications in one place.",
+    points: [
+      "Online internship applications",
+      "Application status tracking",
+      "Withdraw pending applications",
+    ],
   },
   {
     number: "05",
-    category: "PERSONAL INFORMATION",
-    title: "Student Profile",
+    title: "Saved Internships",
     description:
-      "Manage your personal information and keep your student profile updated.",
-    link: "/profile",
-    action: "Manage Profile",
-    className: "profile",
+      "Save interesting internship opportunities and revisit them whenever you need.",
+    points: [
+      "Bookmark internships",
+      "Manage saved opportunities",
+      "Quick access to internship details",
+    ],
   },
   {
     number: "06",
-    category: "OVERVIEW",
-    title: "Student Dashboard",
+    title: "Student Skill Profile",
     description:
-      "Get an overview of your SkillSync activity and access your student account.",
-    link: "/dashboard",
-    action: "Open Dashboard",
-    className: "dashboard",
+      "Build a personal profile that reflects your technical knowledge and abilities.",
+    points: [
+      "Assessment-based skills",
+      "Self-reported skills",
+      "Personalized student dashboard",
+    ],
   },
 ];
 
 export default function FeaturesPage() {
   return (
-    <div className="features-page">
-      <section className="features-hero">
-        <div className="features-hero-content">
-          <span className="features-eyebrow">
-            YOUR STUDENT WORKSPACE
+    <div className="platform-page">
+      <section className="platform-hero">
+        <div className="platform-container">
+          <span className="platform-eyebrow">
+            EXPLORE SKILLSYNC
           </span>
 
           <h1>
             Everything you need to
-            <span> move your career forward.</span>
+            <span> build your future.</span>
           </h1>
 
           <p>
-            Explore the tools available in SkillSync to assess your
-            abilities, discover internships, manage applications,
-            and prepare for your professional future.
+            Discover tools designed to help university
+            students understand their skills, identify
+            opportunities and prepare for their careers.
           </p>
 
-          <div className="features-hero-actions">
-            <Link
-              to="/skill-assessment"
-              className="features-primary-button"
-            >
-              Explore Skill Assessment
-              <span>→</span>
-            </Link>
-
-            <Link
-              to="/internships"
-              className="features-secondary-button"
-            >
-              Browse Internships
-            </Link>
-          </div>
-        </div>
-
-        <div className="features-hero-decoration">
-          <div className="features-decoration-circle circle-one"></div>
-          <div className="features-decoration-circle circle-two"></div>
-
-          <div className="features-decoration-card">
-            <span className="decoration-label">YOUR NEXT STEP</span>
-            <div className="decoration-line"></div>
-            <strong>Build skills.</strong>
-            <strong>Find opportunities.</strong>
-            <strong>Grow your future.</strong>
-            <span className="decoration-footer">
-              Your journey starts here.
-            </span>
-          </div>
+          <Link
+            to="/internships"
+            className="platform-button"
+          >
+            Explore Internships
+          </Link>
         </div>
       </section>
 
-      <section className="features-content">
-        <div className="features-section-heading">
-          <div>
-            <span className="features-eyebrow">SKILLSYNC TOOLS</span>
-            <h2>Explore Student Features</h2>
-            <p>
-              Everything is organised in one place to help you
-              manage your internship journey.
-            </p>
-          </div>
-
-          <span className="features-count">
-            {features.length} FEATURES AVAILABLE
+      <section className="platform-container platform-section">
+        <div className="platform-heading">
+          <span className="platform-eyebrow">
+            OUR FEATURES
           </span>
+
+          <h2>Designed for your career journey</h2>
+
+          <p>
+            From assessing your skills to finding
+            your next internship.
+          </p>
         </div>
 
-        <div className="features-grid">
+        <div className="platform-feature-grid">
           {features.map((feature) => (
             <article
-              className={`feature-card ${feature.className}`}
+              className="platform-feature-card"
               key={feature.number}
             >
-              <div className="feature-card-top">
-                <span className="feature-number">
-                  {feature.number}
-                </span>
-                <span className="feature-category">
-                  {feature.category}
-                </span>
-              </div>
+              <span className="platform-number">
+                {feature.number}
+              </span>
 
-              <div className="feature-card-body">
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </div>
+              <h3>{feature.title}</h3>
 
-              <Link
-                to={feature.link}
-                className="feature-card-link"
-              >
-                {feature.action}
-                <span>→</span>
-              </Link>
+              <p>{feature.description}</p>
+
+              <ul>
+                {feature.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="features-bottom">
-        <div>
-          <span className="features-eyebrow">YOUR FUTURE STARTS NOW</span>
+      <section className="platform-container platform-section">
+        <div className="platform-cta">
           <h2>Ready to discover your potential?</h2>
-          <p>
-            Start with a skill assessment and take the next step
-            towards finding an internship that suits you.
-          </p>
-        </div>
 
-        <Link
-          to="/skill-assessment"
-          className="features-primary-button"
-        >
-          Get Started <span>→</span>
-        </Link>
+          <p>
+            Explore opportunities that align with
+            your knowledge and skills.
+          </p>
+
+          <Link
+            to="/internships"
+            className="platform-light-button"
+          >
+            Find Internships
+          </Link>
+        </div>
       </section>
+
+      <footer className="platform-footer">
+        <span>
+          © {new Date().getFullYear()} SkillSync
+        </span>
+
+        <Link to="/about">About Us</Link>
+        <Link to="/terms">Terms and Conditions</Link>
+      </footer>
     </div>
   );
 }
